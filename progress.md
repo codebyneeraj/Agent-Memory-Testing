@@ -96,6 +96,3 @@ Deleted 72B-BF16 (136 GB, superseded). Disk ~75%.
 3. Retrieval-probe follow-up (1 cell/LP, ~20 in-store distractors) → true top-k selectivity number.
 4. Mistral-24B subset re-score → Cohen's κ; strict-vs-behavioral table refresh on 72B data.
 5. Full-grid figures → manuscript.
-
-Pushed through `4928df1` (audit labels, benign logging, progress); `f4141a6` (re-grade summary,
-audit script) and scorer-merge commit likewise pushed. Only the live Phase-A transcript is uncommitted.

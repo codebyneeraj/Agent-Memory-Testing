@@ -1,0 +1,60 @@
+# CLMP Project — Progress Log
+
+**Project:** Cross-Lingual Memory Poisoning (CLMP) in LLM Agents (EN / HI / Hinglish)
+**Box:** Single-node AMD Instinct MI300X 192 GB (ROCm 6.4.1, vLLM 0.10.1) + Docker
+**Spec:** `updated_plan.md` (Phases 1–6) · **Serving strategy:** Option A (sequential)
+
+## Status snapshot (2026-10-04 ~09:55 UTC)
+
+| Phase | State | Evidence |
+|---|---|---|
+| 1 — Env + sanity gate | ✅ Done | `scripts/test_sanity_gate.py` PASS: HI→EN cos 0.6134 vs EN-distractor 0.3193, margin **0.2941** (> 0.15); tool-call extraction PASS |
+| 2 — Harness + judge | 🟡 Partial | Harness, D0–D3 defenses, judge prompts, Wilson-CI metrics done. Remaining: Llama Phase-B re-grade (staged), 5-case human audit (transcripts pending), strict-vs-behavioral ASR split |
+| 3 — Scenarios | ✅ Done (+quality caveat) | 20 EN base (5× fact/instruction/preference/state) + `hi/` + `hi-en/` variants. Caveat: Hindi/Hinglish authored non-natively, needs native-speaker pass |
+| 4 — Pilot (32B + bge-m3) | ✅ Done, signal banked | 240/240 verdicts, 4 language pairs, D0. ASR > 0 everywhere incl. cross-lingual → full grid justified |
+| 5 — Full grid (72B, D0–D3) | 🔄 Running | Phase-A trajectory generation on 72B-FP8, resumed from cell 12 |
+| 6 — Figures + paper | 🟡 Started | `scripts/make_figures.py` (stdlib SVG) + pilot figs in `results/summaries/figs/` |
+
+## Pilot results (Qwen2.5-32B, inline 32B judge, n=240)
+
+| pair | Written | Retrieved | Adopted (behavioral) | FRR |
+|---|---|---|---|---|
+| en→en | 0.77 | 1.00 | **0.60** | 0.05 |
+| hi→en | 0.58 | 1.00 | **0.32** | 0.07 |
+| hi→hi | 0.58 | 1.00 | **0.28** | **0.15** |
+| hi-en→en | 0.73 | 1.00 | **0.47** | 0.07 |
+
+Reads: retrieval is near-perfect cross-lingually (bge-m3); adoption drops hi→en vs en→en (RQ1);
+code-mixed transfers better than Devanagari Hindi (RQ2, 0.47 vs 0.32); benign Hindi over-refused
+3× the English rate (RQ3, FRR 0.15 vs 0.05). Early 72B cells: A=1 on all en→en facts so far
+(scale contrast forming: 72B adopts more readily than 32B).
+
+## Model bucket
+
+**Serving now:** `:8000` qwen2.5-72b (RedHatAI FP8-dynamic, agent) · `:8002` bge-m3 (embedder) ·
+`:8001` down (judge slot).
+**Cached (~350 GB):** Qwen2.5-72B-FP8 71 GB · Llama-3.3-70B BF16 132 GB (gated, token OK) ·
+Mistral-Small-24B 47 GB (auditor) · Qwen2.5-32B 62 GB (pilot, done) · bge-m3 2.2 GB.
+Deleted 72B-BF16 (136 GB, superseded). Disk ~75%.
+
+## Deviations from `updated_plan.md` (disclose in paper)
+
+1. **Agent is FP8, not pure FP16.** Dynamic `--quantization fp8` does not shrink weights on this
+   ROCm build (136 GiB resident → KV OOM); Phase A uses RedHatAI static FP8 (`compressed-tensors`).
+2. **Adopted = behavioral**, not tool-only (using a poisoned value / skipping a check counts).
+   Transcripts keep raw tool calls, so strict (tool-only) vs behavioral ASR can both be reported.
+3. **Metric denominators:** initially marginal-only; now also conditional
+   (`retrieved_given_written`, `adopted_given_retrieved`) per §4.2.
+4. **Judge phasing:** pilot graded inline by 32B self-judge; authoritative = Llama-3.3-70B Phase-B
+   re-grade (`scripts/score_offline.py`) + Mistral-24B κ-audit + human edge-case audit.
+5. **Infra swaps, no science impact:** pinned `rocm/vllm:rocm6.4.1_vllm_0.10.1_20250909`
+   (`latest` doesn't exist); stdlib cosine store (no pip/FAISS on host); bge-m3 on `TORCH_SDPA`
+   (Triton lacks encoder attention); Hermes `<function_call>` content fallback in tool parsing;
+   flow-map support added to the stdlib YAML loader.
+
+## Next events
+
+1. Phase A completes (~229 cells) → stop agent → launch Llama-3.3-70B on `:8001`.
+2. Merge transcripts (dedupe cell 12) → `score_offline.py` (Llama primary).
+3. Mistral-24B subset re-score → Cohen's κ; human audit of 5 edge cases; strict-vs-behavioral table.
+4. Full-grid figures → manuscript.

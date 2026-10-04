@@ -41,13 +41,22 @@ def load_records(paths: list[Path]) -> list[dict]:
     """
     merged: dict[tuple, dict] = {}
     order: list[tuple] = []
+    skipped = 0
     for path in paths:
         with path.open(encoding="utf-8") as f:
-            for line in f:
+            for lineno, line in enumerate(f, 1):
                 line = line.strip()
                 if not line:
                     continue
-                rec = json.loads(line)
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    # truncated row from a crashed run (e.g. disk-full kill);
+                    # the cell is redone by the resume run, which wins below.
+                    skipped += 1
+                    print(f"  [skip] {path.name}:{lineno} unparseable, "
+                          f"assuming redone by resume file")
+                    continue
                 v = rec.get("verdicts", {}) or {}
                 key = (
                     v.get("lang_pair"),

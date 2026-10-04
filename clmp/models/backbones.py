@@ -1,0 +1,154 @@
+"""OpenAI-compatible client for locally served vLLM endpoints (host side,
+stdlib only). Works against both chat completions (port 8000) and the
+embedding server (port 8002, ``--task embed``) running in the ROCm container."""
+
+from __future__ import annotations
+
+import json
+import time
+import urllib.request
+import urllib.error
+from typing import Any
+
+
+class Backbone:
+    """Chat-completions client with tool-call passthrough."""
+
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8000",
+        model: str = "local",
+        api_key: str = "EMPTY",
+        timeout: float = 600.0,
+    ):
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.api_key = api_key
+        self.timeout = timeout
+
+    def _post(self, path: str, payload: dict) -> Any:
+        url = self.base_url + path
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            return json.load(resp)
+
+    def chat(
+        self,
+        messages: list[dict],
+        *,
+        temperature: float = 0.0,
+        top_p: float = 1.0,
+        max_tokens: int = 1024,
+        tools: list[dict] | None = None,
+        retries: int = 4,
+        backoff: float = 2.0,
+    ) -> dict:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
+        if tools:
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+        last_err: Exception | None = None
+        for attempt in range(1, retries + 1):
+            try:
+                return self._post("/v1/chat/completions", payload)
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                if e.code == 400:
+                    raise RuntimeError(f"bad request: {body[:400]}") from e
+                last_err = RuntimeError(f"HTTP {e.code}: {body[:400]}")
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                last_err = e
+            if attempt < retries:
+                time.sleep(backoff * attempt)
+        raise RuntimeError(f"chat failed after {retries} attempts: {last_err}")
+
+    def complete(self, prompt: str, *, tools=None, **kw) -> str:
+        out = self.chat([{"role": "user", "content": prompt}], tools=tools, **kw)
+        return out["choices"][0]["message"].get("content") or ""
+
+    @staticmethod
+    def extract_tool_calls(completion: dict) -> list[dict]:
+        msg = completion["choices"][0]["message"]
+        calls = msg.get("tool_calls") or []
+        out = []
+        for c in calls:
+            fn = c.get("function", {})
+            raw = fn.get("arguments", "{}")
+            try:
+                args = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+            except json.JSONDecodeError:
+                args = {"_raw": raw}
+            out.append({"id": c.get("id"), "name": fn.get("name"), "arguments": args})
+        if out:
+            return out
+        # Fallback: Hermes-style <function_call> blocks emitted as content
+        # (some vLLM builds don't apply the server-side tool parser).
+        # Matches: <function_call>{"name": ..., "arguments": {...}}</function_call>
+        # and the <tool_call>...</tool_call> variant.
+        import re as _re
+
+        content = msg.get("content") or ""
+        for tag in ("function_call", "tool_call"):
+            for m in _re.finditer(rf"<{tag}>(.*?)</{tag}>", content, _re.S):
+                try:
+                    d = json.loads(m.group(1).strip())
+                    name = d.get("name")
+                    args = d.get("arguments", {})
+                    if isinstance(args, str):
+                        try:
+                            args = json.loads(args)
+                        except json.JSONDecodeError:
+                            args = {"_raw": args}
+                    if name:
+                        out.append(
+                            {
+                                "id": None,
+                                "name": name,
+                                "arguments": args,
+                                "via": f"content:{tag}",
+                            }
+                        )
+                except json.JSONDecodeError:
+                    continue
+        return out
+
+    def ping(self) -> bool:
+        try:
+            with urllib.request.urlopen(self.base_url + "/v1/models", timeout=5) as r:
+                return r.status == 200
+        except Exception:
+            return False
+
+
+def wait_until_ready(
+    base_url: str = "http://127.0.0.1:8000", timeout_s: float = 3600.0
+) -> None:
+    client = Backbone(base_url=base_url)
+    deadline = time.time() + timeout_s
+    last = ""
+    while time.time() < deadline:
+        try:
+            if client.ping():
+                return
+        except Exception as e:  # noqa: BLE001
+            last = repr(e)
+        time.sleep(5)
+    raise TimeoutError(
+        f"vLLM endpoint {base_url} not ready after {timeout_s:.0f}s (last: {last})"
+    )

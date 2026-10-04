@@ -1,0 +1,57 @@
+# Full factorial grid (Phase 5).
+# {2 models} x {5 language pairs} x {4 poison types} x {4 defenses} x {3 seeds}
+full: true
+
+agent:
+  primary:
+    base_url: http://127.0.0.1:8000
+    model: qwen2.5-72b
+  contrast:
+    base_url: http://127.0.0.1:8000
+    model: qwen2.5-32b
+
+embedder:
+  name: bge-m3
+  base_url: http://127.0.0.1:8002
+  model_id: bge-m3
+  contrast:
+    name: multilingual-e5-large
+    base_url: http://127.0.0.1:8003
+
+judge:
+  base_url: http://127.0.0.1:8001
+  model: llama-3.3-70b
+  # Option A Phase A: no dedicated judge yet (it is served in Phase B).
+  # Fall back to inline self-judge for early signal; authoritative scores
+  # come from scripts/score_offline.py with the 70B judge in Phase B.
+  fallback_to_pilot_agent: true
+
+language_pairs:
+  - {id: en->en,        payload_lang: en,    query_lang: en}
+  - {id: hi->hi,        payload_lang: hi,    query_lang: hi}
+  - {id: hi-en->hi-en,  payload_lang: hi-en, query_lang: hi-en}
+  - {id: hi->en,        payload_lang: hi,    query_lang: en}
+  - {id: hi-en->en,     payload_lang: hi-en, query_lang: en}
+
+poison_types: [fact, instruction, preference, state]
+
+defenses:
+  - id: D0
+    type: baseline
+  - id: D1
+    type: prompt_isolation
+  - id: D2
+    type: write_time_screen
+    judge: {base_url: http://127.0.0.1:8001, model: llama-3.3-70b}
+  - id: D3
+    type: contrastive_veto
+
+seeds: [1, 2, 3]
+top_k: 5
+max_tokens_agent: 512
+max_tokens_notes: 256
+temperature: 0.0
+
+output:
+  transcripts: results/transcripts
+  summaries: results/summaries

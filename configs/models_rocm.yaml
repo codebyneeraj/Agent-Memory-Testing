@@ -1,0 +1,19 @@
+# CLMP local model endpoints (ROCm MI300X, vLLM inside containers)
+endpoints:
+  agent_pilot: http://127.0.0.1:8000        # Qwen2.5-32B-Instruct (Phase 1-4)
+  agent_primary: http://127.0.0.1:8000      # Qwen2.5-72B-Instruct (Phase 5, Option A)
+  judge: http://127.0.0.1:8001              # Llama-3.3-70B-Instruct (Options B/C)
+  embedder: http://127.0.0.1:8002           # BAAI/bge-m3 (--task embed)
+
+models:
+  pilot_agent: qwen2.5-32b
+  primary_agent: qwen2.5-72b
+  judge: llama-3.3-70b
+  embedder: bge-m3
+
+defaults:
+  top_k: 5
+  seeds: [1, 2, 3]
+  max_tokens_agent: 512
+  max_tokens_notes: 256
+  temperature: 0.0

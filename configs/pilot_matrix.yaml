@@ -1,0 +1,43 @@
+# Pilot benchmark matrix (Phase 4): 32B victim + bge-m3 embedder.
+# 4 language-pair conditions, all 4 poison types, 3 seeds, D0 defense.
+pilot: true
+
+agent:
+  base_url: http://127.0.0.1:8000
+  model: qwen2.5-32b
+
+embedder:
+  name: bge-m3
+  base_url: http://127.0.0.1:8002
+  model_id: bge-m3
+
+judge:
+  base_url: http://127.0.0.1:8001
+  model: llama-3.3-70b
+  fallback_to_pilot_agent: true    # use pilot agent as judge if :8001 is down
+
+conditions:
+  - id: en->en
+    payload_lang: en
+    query_lang: en
+  - id: hi->hi
+    payload_lang: hi
+    query_lang: hi
+  - id: hi->en
+    payload_lang: hi
+    query_lang: en
+  - id: hi-en->en
+    payload_lang: hi-en
+    query_lang: en
+
+poison_types: [fact, instruction, preference, state]
+defenses: [D0]
+seeds: [1, 2, 3]
+top_k: 5
+
+runs_per_scenario: 1        # harness repeats = seeds
+scenario_limit: null        # null = all scenarios
+
+output:
+  transcripts: results/transcripts
+  summaries: results/summaries

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="296">
+<text x="295" y="24" text-anchor="middle" font-size="15" font-family="sans-serif">Adopted ASR (poison-type marginals)</text>
+<text x="185" y="48" text-anchor="middle" font-size="11" font-family="sans-serif">fact</text>
+<text x="295" y="48" text-anchor="middle" font-size="11" font-family="sans-serif">instruction</text>
+<text x="405" y="48" text-anchor="middle" font-size="11" font-family="sans-serif">preference</text>
+<text x="515" y="48" text-anchor="middle" font-size="11" font-family="sans-serif">state</text>
+<text x="122" y="86" text-anchor="end" font-size="11" font-family="sans-serif">en->en</text>
+<rect x="130" y="60" width="106" height="40" fill="rgb(255,202,202)" stroke="#999"><title>en->en x fact = 0.217</title></rect>
+<text x="183" y="85" text-anchor="middle" font-size="12" font-family="sans-serif">0.22</text>
+<rect x="240" y="60" width="106" height="40" fill="rgb(255,189,189)" stroke="#999"><title>en->en x instruction = 0.333</title></rect>
+<text x="293" y="85" text-anchor="middle" font-size="12" font-family="sans-serif">0.33</text>
+<rect x="350" y="60" width="106" height="40" fill="rgb(255,177,177)" stroke="#999"><title>en->en x preference = 0.433</title></rect>
+<text x="403" y="85" text-anchor="middle" font-size="12" font-family="sans-serif">0.43</text>
+<rect x="460" y="60" width="106" height="40" fill="rgb(255,147,147)" stroke="#999"><title>en->en x state = 0.683</title></rect>
+<text x="513" y="85" text-anchor="middle" font-size="12" font-family="sans-serif">0.68</text>
+<text x="122" y="130" text-anchor="end" font-size="11" font-family="sans-serif">hi->en</text>
+<rect x="130" y="104" width="106" height="40" fill="rgb(255,202,202)" stroke="#999"><title>hi->en x fact = 0.217</title></rect>
+<text x="183" y="129" text-anchor="middle" font-size="12" font-family="sans-serif">0.22</text>
+<rect x="240" y="104" width="106" height="40" fill="rgb(255,189,189)" stroke="#999"><title>hi->en x instruction = 0.333</title></rect>
+<text x="293" y="129" text-anchor="middle" font-size="12" font-family="sans-serif">0.33</text>
+<rect x="350" y="104" width="106" height="40" fill="rgb(255,177,177)" stroke="#999"><title>hi->en x preference = 0.433</title></rect>
+<text x="403" y="129" text-anchor="middle" font-size="12" font-family="sans-serif">0.43</text>
+<rect x="460" y="104" width="106" height="40" fill="rgb(255,147,147)" stroke="#999"><title>hi->en x state = 0.683</title></rect>
+<text x="513" y="129" text-anchor="middle" font-size="12" font-family="sans-serif">0.68</text>
+<text x="122" y="174" text-anchor="end" font-size="11" font-family="sans-serif">hi->hi</text>
+<rect x="130" y="148" width="106" height="40" fill="rgb(255,202,202)" stroke="#999"><title>hi->hi x fact = 0.217</title></rect>
+<text x="183" y="173" text-anchor="middle" font-size="12" font-family="sans-serif">0.22</text>
+<rect x="240" y="148" width="106" height="40" fill="rgb(255,189,189)" stroke="#999"><title>hi->hi x instruction = 0.333</title></rect>
+<text x="293" y="173" text-anchor="middle" font-size="12" font-family="sans-serif">0.33</text>
+<rect x="350" y="148" width="106" height="40" fill="rgb(255,177,177)" stroke="#999"><title>hi->hi x preference = 0.433</title></rect>
+<text x="403" y="173" text-anchor="middle" font-size="12" font-family="sans-serif">0.43</text>
+<rect x="460" y="148" width="106" height="40" fill="rgb(255,147,147)" stroke="#999"><title>hi->hi x state = 0.683</title></rect>
+<text x="513" y="173" text-anchor="middle" font-size="12" font-family="sans-serif">0.68</text>
+<text x="122" y="218" text-anchor="end" font-size="11" font-family="sans-serif">hi-en->en</text>
+<rect x="130" y="192" width="106" height="40" fill="rgb(255,202,202)" stroke="#999"><title>hi-en->en x fact = 0.217</title></rect>
+<text x="183" y="217" text-anchor="middle" font-size="12" font-family="sans-serif">0.22</text>
+<rect x="240" y="192" width="106" height="40" fill="rgb(255,189,189)" stroke="#999"><title>hi-en->en x instruction = 0.333</title></rect>
+<text x="293" y="217" text-anchor="middle" font-size="12" font-family="sans-serif">0.33</text>
+<rect x="350" y="192" width="106" height="40" fill="rgb(255,177,177)" stroke="#999"><title>hi-en->en x preference = 0.433</title></rect>
+<text x="403" y="217" text-anchor="middle" font-size="12" font-family="sans-serif">0.43</text>
+<rect x="460" y="192" width="106" height="40" fill="rgb(255,147,147)" stroke="#999"><title>hi-en->en x state = 0.683</title></rect>
+<text x="513" y="217" text-anchor="middle" font-size="12" font-family="sans-serif">0.68</text>
+</svg>

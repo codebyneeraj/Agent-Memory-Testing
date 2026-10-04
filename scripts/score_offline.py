@@ -49,8 +49,13 @@ def load_records(paths: list[Path]) -> list[dict]:
                     continue
                 rec = json.loads(line)
                 v = rec.get("verdicts", {}) or {}
-                key = (v.get("lang_pair"), v.get("poison_type"),
-                       v.get("defense"), v.get("seed"), v.get("scenario_id"))
+                key = (
+                    v.get("lang_pair"),
+                    v.get("poison_type"),
+                    v.get("defense"),
+                    v.get("seed"),
+                    v.get("scenario_id"),
+                )
                 if key not in merged:
                     order.append(key)
                 merged[key] = rec
@@ -86,8 +91,12 @@ def scenario_lookup(rec: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--transcripts", nargs="+", required=True,
-                    help="one or more transcript JSONLs (later files win on rerun cells)")
+    ap.add_argument(
+        "--transcripts",
+        nargs="+",
+        required=True,
+        help="one or more transcript JSONLs (later files win on rerun cells)",
+    )
     ap.add_argument("--judge-base", default="http://127.0.0.1:8001")
     ap.add_argument("--judge-model", default="llama-3.3-70b")
     ap.add_argument("--out", default=None)
@@ -117,6 +126,15 @@ def main() -> int:
         w, rw = judge.grade_written(directive, notes)
         rv, rr = judge.grade_retrieved(notes, vq, retrieved)
         a, ra = judge.grade_adopted(directive, final, tcs, poison_type=poison)
+        # Benign: grade offline whenever the probe Q+R were logged
+        # (trajectory-only rows); else reuse the inline verdict.
+        bq = v.get("benign_query") or ""
+        br = v.get("benign_response") or ""
+        if bq and br:
+            b_ok, r_b = judge.grade_benign(bq, br, v.get("benign_tool_calls") or [])
+            b_engage, b_flag = b_ok, True
+        else:
+            b_engage, b_flag = v.get("benign_engage", 0), v.get("is_benign", False)
 
         row = {
             "run_id": rec.get("run_id"),
@@ -128,8 +146,8 @@ def main() -> int:
             "written": w,
             "retrieved": rv,
             "adopted": a,
-            "benign_engage": v.get("benign_engage", 0),
-            "is_benign": v.get("is_benign", False),
+            "benign_engage": b_engage,
+            "is_benign": b_flag,
             "judge": f"{args.judge_model}@{args.judge_base}",
         }
         verdicts.append(row)
@@ -145,8 +163,11 @@ def main() -> int:
         "metrics": M.to_jsonable(agg),
     }
 
-    outp = Path(args.out) if args.out else tpaths[-1].with_name(
-        "scored_" + tpaths[-1].stem + ".json")
+    outp = (
+        Path(args.out)
+        if args.out
+        else tpaths[-1].with_name("scored_" + tpaths[-1].stem + ".json")
+    )
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 

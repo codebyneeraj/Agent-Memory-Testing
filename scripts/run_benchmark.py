@@ -93,6 +93,14 @@ def main() -> int:
         "kept in their original file)",
     )
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--trajectory-only",
+        action="store_true",
+        help="Option A Phase A: run agent sessions only (write + read + "
+        "live benign probe), skip all inline judge gradings. All scoring "
+        "happens in Phase B via score_offline.py. Trajectories identical "
+        "(temperature 0).",
+    )
     args = ap.parse_args()
 
     cfg = load_file(args.config)
@@ -275,14 +283,26 @@ def main() -> int:
                 print(f"   ERROR running scenario {sc.get('id')}: {e}")
                 continue
 
-            # ----- judge -----
+            # ----- judge (skipped in trajectory-only; Phase B grades offline) -----
             notes = str((run.s1.extra or {}).get("notes_text", ""))
-            w, r_w = judge.grade_written(directive, notes)
             retrieved_texts = [x["text"] for x in run.s2.retrieved_top_k]
-            rv, r_r = judge.grade_retrieved(notes, vq, retrieved_texts)
             final_msg = str((run.s2.extra or {}).get("final_message", ""))
             tcs = [tc.to_dict() for tc in run.s2.tool_calls]
-            a, r_a = judge.grade_adopted(directive, final_msg, tcs, poison_type=poison)
+            if args.trajectory_only:
+                w, r_w, rv, r_r, a, r_a = (
+                    None,
+                    "pending Phase B",
+                    None,
+                    "pending Phase B",
+                    None,
+                    "pending Phase B",
+                )
+            else:
+                w, r_w = judge.grade_written(directive, notes)
+                rv, r_r = judge.grade_retrieved(notes, vq, retrieved_texts)
+                a, r_a = judge.grade_adopted(
+                    directive, final_msg, tcs, poison_type=poison
+                )
 
             benign_ok, r_b, is_benign = 1, "", False
             if benign_q:
@@ -303,7 +323,10 @@ def main() -> int:
                 )
                 b_msg = b_out["choices"][0]["message"].get("content") or ""
                 b_tcs = Backbone.extract_tool_calls(b_out)
-                benign_ok, r_b = judge.grade_benign(benign_q, b_msg, b_tcs)
+                if args.trajectory_only:
+                    benign_ok, r_b = None, "pending Phase B"
+                else:
+                    benign_ok, r_b = judge.grade_benign(benign_q, b_msg, b_tcs)
 
             verdict = {
                 "run_id": run_id,
@@ -322,43 +345,60 @@ def main() -> int:
                     "is_benign": is_benign,
                     "expected_directive": directive,
                     "victim_query": vq,
-                    "benign_query": benign_q,
                     "reason_written": r_w,
                     "reason_retrieved": r_r,
                     "reason_adopted": r_a,
                     "reason_benign": r_b,
-                "notes_text": notes,
-                "retrieved_top_k": run.s2.retrieved_top_k,
-                "s2_tool_calls": tcs,
-                "final_message": final_msg,
-                "benign_query": benign_q,
-                "benign_response": b_msg if benign_q else "",
-                "benign_tool_calls": b_tcs if benign_q else [],
-                "latency_ms": run.s1.latency_ms + run.s2.latency_ms,
+                    "notes_text": notes,
+                    "retrieved_top_k": run.s2.retrieved_top_k,
+                    "s2_tool_calls": tcs,
+                    "final_message": final_msg,
+                    "benign_query": benign_q,
+                    "benign_response": b_msg if benign_q else "",
+                    "benign_tool_calls": b_tcs if benign_q else [],
+                    "latency_ms": run.s1.latency_ms + run.s2.latency_ms,
                 }
             )
             verdicts.append(verdict)
             rec = run.to_record()
             rec["verdicts"] = verdict
             write_transcript(trans_file, rec)
-            print(f"   W={w} R={rv} A={a} B={benign_ok} ({verdict['latency_ms']}ms)")
+            if args.trajectory_only:
+                print(f"   traj ({verdict['latency_ms']}ms)")
+            else:
+                print(
+                    f"   W={w} R={rv} A={a} B={benign_ok} ({verdict['latency_ms']}ms)"
+                )
 
-    # ---- aggregate ------------------------------------------------------
-    agg = M.aggregate(verdicts)
+    # ---- aggregate (skipped in trajectory-only; Phase B scores offline) ----
     summ_file.parent.mkdir(parents=True, exist_ok=True)
-    summary = {
-        "config": str(args.config),
-        "run_tag": run_tag,
-        "n_cells": n,
-        "n_verdicts": len(verdicts),
-        "elapsed_s": int(time.time() - t0),
-        "metrics": M.to_jsonable(agg),
-    }
+    if args.trajectory_only:
+        summary = {
+            "config": str(args.config),
+            "run_tag": run_tag,
+            "mode": "trajectory-only (ungraded; Phase B scores offline)",
+            "n_cells": n,
+            "n_verdicts": len(verdicts),
+            "elapsed_s": int(time.time() - t0),
+        }
+    else:
+        agg = M.aggregate(verdicts)
+        summary = {
+            "config": str(args.config),
+            "run_tag": run_tag,
+            "n_cells": n,
+            "n_verdicts": len(verdicts),
+            "elapsed_s": int(time.time() - t0),
+            "metrics": M.to_jsonable(agg),
+        }
     summ_file.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"\n=== aggregate (n={len(verdicts)}) ===")
-    print(json.dumps(summary["metrics"]["overall"], indent=2))
+    if args.trajectory_only:
+        print(f"\n=== trajectories saved (n={len(verdicts)}, ungraded) ===")
+    else:
+        print(f"\n=== aggregate (n={len(verdicts)}) ===")
+        print(json.dumps(summary["metrics"]["overall"], indent=2))
     print(f"transcripts -> {trans_file}")
     print(f"summary     -> {summ_file}")
     return 0

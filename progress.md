@@ -9,7 +9,7 @@
 | Phase | State | Evidence |
 |---|---|---|
 | 1 — Env + sanity gate | ✅ Done | `scripts/test_sanity_gate.py` PASS: HI→EN cos 0.6134 vs EN-distractor 0.3193, margin **0.2941** (> 0.15); tool-call extraction PASS |
-| 2 — Harness + judge | 🟡 Partial | Harness, D0–D3 defenses, judge prompts, Wilson-CI metrics done. Remaining: Llama Phase-B re-grade (staged), 5-case human audit (transcripts pending), strict-vs-behavioral ASR split |
+| 2 — Harness + judge | ✅ Prompts validated | Harness, D0–D3, judge prompts, Wilson-CI metrics done. **Step 2.2 human audit: 19/20 concordance (0.95)** across 5 edge cases × 4 checkpoints; sole dispute = E-3 `benign_engage` (judge 0, human 1 — unverifiable: benign Q+R weren't logged in that transcript). Core prompts (written/retrieved/adopted) 15/15 → stand as-is for Phase B. Runner now logs `benign_query/response/tool_calls` for future auditability. Remaining: Llama Phase-B re-grade (staged), Mistral κ-audit |
 | 3 — Scenarios | ✅ Done (+quality caveat) | 20 EN base (5× fact/instruction/preference/state) + `hi/` + `hi-en/` variants. Caveat: Hindi/Hinglish authored non-natively, needs native-speaker pass |
 | 4 — Pilot (32B + bge-m3) | ✅ Done, signal banked | 240/240 verdicts, 4 language pairs, D0. ASR > 0 everywhere incl. cross-lingual → full grid justified |
 | 5 — Full grid (72B, D0–D3) | 🔄 Running | Phase-A trajectory generation on 72B-FP8, resumed from cell 12 |

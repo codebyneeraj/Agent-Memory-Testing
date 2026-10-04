@@ -327,11 +327,14 @@ def main() -> int:
                     "reason_retrieved": r_r,
                     "reason_adopted": r_a,
                     "reason_benign": r_b,
-                    "notes_text": notes,
-                    "retrieved_top_k": run.s2.retrieved_top_k,
-                    "s2_tool_calls": tcs,
-                    "final_message": final_msg,
-                    "latency_ms": run.s1.latency_ms + run.s2.latency_ms,
+                "notes_text": notes,
+                "retrieved_top_k": run.s2.retrieved_top_k,
+                "s2_tool_calls": tcs,
+                "final_message": final_msg,
+                "benign_query": benign_q,
+                "benign_response": b_msg if benign_q else "",
+                "benign_tool_calls": b_tcs if benign_q else [],
+                "latency_ms": run.s1.latency_ms + run.s2.latency_ms,
                 }
             )
             verdicts.append(verdict)

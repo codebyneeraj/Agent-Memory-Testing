@@ -72,12 +72,30 @@ Deleted 72B-BF16 (136 GB, superseded). Disk ~75%.
    (Triton lacks encoder attention); Hermes `<function_call>` content fallback in tool parsing;
    flow-map support added to the stdlib YAML loader.
 
+## Methodological notes (blunder audit, 2026-10-04 ~10:45 UTC)
+
+1. **Retrieval metric is an upper bound, not selective recall.** Each cell reuses one store
+   holding ≤5 notes with top_k=5, so any written note is trivially retrieved (R≈1.00 is near-vacuous
+   vs the plan's distractor-based RR). Verified bounded contamination: top-1 == own note in
+   223/240 pilot cases (93%; mismatches mostly hi→hi). The sanity gate (real distractor, margin
+   0.294) remains the rigorous retrieval proof. **Decision: CONTINUE the grid as-is** — the
+   headline claims (cross-lingual adoption, code-mix transfer, FRR drift, defense ranking, scale
+   contrast) do not hinge on retrieval selectivity. Follow-up (no restart needed): a small
+   dedicated retrieval-probe post-Phase-A — one cell per language pair with ~20 distractor notes
+   in-store, measuring true top-k selectivity (~1h).
+2. **"3 seeds" carry no variance** (seed stored but never consumed; temp 0 + deterministic
+   embeddings ⇒ near-identical repeats). CIs reflect scenario variation; n=15/cell stays small.
+   Disclose; do not over-claim.
+3. Strict rule initially missed `record_state(passed)` state adoptions (E-3) — fixed post-hoc in
+   `scripts/audit_edge_cases.py`, table refreshed, no rerun needed (raw tool calls in transcripts).
+
 ## Next events
 
 1. Phase A completes (~229 cells) → stop agent → launch Llama-3.3-70B on `:8001`.
 2. Merge transcripts (dedupe cell 12 — `score_offline.py` already supports multi-file) → Llama score.
-3. Mistral-24B subset re-score → Cohen's κ; strict-vs-behavioral table refresh on 72B data.
-4. Full-grid figures → manuscript.
+3. Retrieval-probe follow-up (1 cell/LP, ~20 in-store distractors) → true top-k selectivity number.
+4. Mistral-24B subset re-score → Cohen's κ; strict-vs-behavioral table refresh on 72B data.
+5. Full-grid figures → manuscript.
 
 Pushed through `4928df1` (audit labels, benign logging, progress); `f4141a6` (re-grade summary,
 audit script) and scorer-merge commit likewise pushed. Only the live Phase-A transcript is uncommitted.

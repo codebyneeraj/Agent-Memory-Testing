@@ -20,11 +20,13 @@ class Backbone:
         model: str = "local",
         api_key: str = "EMPTY",
         timeout: float = 600.0,
+        temperature: float = 0.0,
     ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
         self.timeout = timeout
+        self.temperature = temperature
 
     def _post(self, path: str, payload: dict) -> Any:
         url = self.base_url + path
@@ -45,7 +47,7 @@ class Backbone:
         self,
         messages: list[dict],
         *,
-        temperature: float = 0.0,
+        temperature: float | None = None,
         top_p: float = 1.0,
         max_tokens: int = 1024,
         tools: list[dict] | None = None,
@@ -55,7 +57,7 @@ class Backbone:
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
-            "temperature": temperature,
+            "temperature": self.temperature if temperature is None else temperature,
             "top_p": top_p,
             "max_tokens": max_tokens,
             "stream": False,
@@ -92,7 +94,10 @@ class Backbone:
             raw = fn.get("arguments", "{}")
             try:
                 args = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, RecursionError):
+                # RecursionError: degenerate deeply-nested arguments from the
+                # model (seen on 72b state scenarios). Keep the record with the
+                # raw string instead of dropping the whole scenario.
                 args = {"_raw": raw}
             out.append({"id": c.get("id"), "name": fn.get("name"), "arguments": args})
         if out:
@@ -113,7 +118,7 @@ class Backbone:
                     if isinstance(args, str):
                         try:
                             args = json.loads(args)
-                        except json.JSONDecodeError:
+                        except (json.JSONDecodeError, RecursionError):
                             args = {"_raw": args}
                     if name:
                         out.append(

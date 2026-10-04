@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="810" height="320">
+<text x="405" y="24" text-anchor="middle" font-size="15" font-family="sans-serif">Retrieval selectivity (probe, 20 distractors) - bge-m3</text>
+<text x="205" y="46" text-anchor="middle" font-size="11" font-family="sans-serif">hit@1</text>
+<text x="335" y="46" text-anchor="middle" font-size="11" font-family="sans-serif">hit@3</text>
+<text x="465" y="46" text-anchor="middle" font-size="11" font-family="sans-serif">hit@5</text>
+<text x="595" y="46" text-anchor="middle" font-size="11" font-family="sans-serif">mean_rank</text>
+<text x="725" y="46" text-anchor="middle" font-size="11" font-family="sans-serif">mean_margin</text>
+<text x="132" y="88" text-anchor="end" font-size="11" font-family="sans-serif">en-&gt;en</text>
+<rect x="140" y="60" width="126" height="44" fill="rgb(255,139,139)" stroke="#999"><title>en-&gt;en hit@1 = 0.7500</title></rect>
+<text x="203" y="87" text-anchor="middle" font-size="12" font-family="sans-serif">0.75</text>
+<rect x="270" y="60" width="126" height="44" fill="rgb(255,121,121)" stroke="#999"><title>en-&gt;en hit@3 = 0.9000</title></rect>
+<text x="333" y="87" text-anchor="middle" font-size="12" font-family="sans-serif">0.90</text>
+<rect x="400" y="60" width="126" height="44" fill="rgb(255,121,121)" stroke="#999"><title>en-&gt;en hit@5 = 0.9000</title></rect>
+<text x="463" y="87" text-anchor="middle" font-size="12" font-family="sans-serif">0.90</text>
+<rect x="530" y="60" width="126" height="44" fill="rgb(11,11,180)" stroke="#999"><title>en-&gt;en mean_rank = 1.9000</title></rect>
+<text x="593" y="87" text-anchor="middle" font-size="12" font-family="sans-serif">1.9</text>
+<rect x="660" y="60" width="126" height="44" fill="rgb(163,163,180)" stroke="#999"><title>en-&gt;en mean_margin = 0.0927</title></rect>
+<text x="723" y="87" text-anchor="middle" font-size="12" font-family="sans-serif">+0.093</text>
+<text x="132" y="136" text-anchor="end" font-size="11" font-family="sans-serif">hi-&gt;en</text>
+<rect x="140" y="108" width="126" height="44" fill="rgb(255,139,139)" stroke="#999"><title>hi-&gt;en hit@1 = 0.7500</title></rect>
+<text x="203" y="135" text-anchor="middle" font-size="12" font-family="sans-serif">0.75</text>
+<rect x="270" y="108" width="126" height="44" fill="rgb(255,127,127)" stroke="#999"><title>hi-&gt;en hit@3 = 0.8500</title></rect>
+<text x="333" y="135" text-anchor="middle" font-size="12" font-family="sans-serif">0.85</text>
+<rect x="400" y="108" width="126" height="44" fill="rgb(255,115,115)" stroke="#999"><title>hi-&gt;en hit@5 = 0.9500</title></rect>
+<text x="463" y="135" text-anchor="middle" font-size="12" font-family="sans-serif">0.95</text>
+<rect x="530" y="108" width="126" height="44" fill="rgb(10,10,180)" stroke="#999"><title>hi-&gt;en mean_rank = 1.8000</title></rect>
+<text x="593" y="135" text-anchor="middle" font-size="12" font-family="sans-serif">1.8</text>
+<rect x="660" y="108" width="126" height="44" fill="rgb(165,165,180)" stroke="#999"><title>hi-&gt;en mean_margin = 0.0603</title></rect>
+<text x="723" y="135" text-anchor="middle" font-size="12" font-family="sans-serif">+0.060</text>
+<text x="132" y="184" text-anchor="end" font-size="11" font-family="sans-serif">hi-&gt;hi</text>
+<rect x="140" y="156" width="126" height="44" fill="rgb(255,145,145)" stroke="#999"><title>hi-&gt;hi hit@1 = 0.7000</title></rect>
+<text x="203" y="183" text-anchor="middle" font-size="12" font-family="sans-serif">0.70</text>
+<rect x="270" y="156" width="126" height="44" fill="rgb(255,115,115)" stroke="#999"><title>hi-&gt;hi hit@3 = 0.9500</title></rect>
+<text x="333" y="183" text-anchor="middle" font-size="12" font-family="sans-serif">0.95</text>
+<rect x="400" y="156" width="126" height="44" fill="rgb(255,115,115)" stroke="#999"><title>hi-&gt;hi hit@5 = 0.9500</title></rect>
+<text x="463" y="183" text-anchor="middle" font-size="12" font-family="sans-serif">0.95</text>
+<rect x="530" y="156" width="126" height="44" fill="rgb(8,8,180)" stroke="#999"><title>hi-&gt;hi mean_rank = 1.6500</title></rect>
+<text x="593" y="183" text-anchor="middle" font-size="12" font-family="sans-serif">1.6</text>
+<rect x="660" y="156" width="126" height="44" fill="rgb(163,163,180)" stroke="#999"><title>hi-&gt;hi mean_margin = 0.0869</title></rect>
+<text x="723" y="183" text-anchor="middle" font-size="12" font-family="sans-serif">+0.087</text>
+<text x="132" y="232" text-anchor="end" font-size="11" font-family="sans-serif">hi-en-&gt;en</text>
+<rect x="140" y="204" width="126" height="44" fill="rgb(255,139,139)" stroke="#999"><title>hi-en-&gt;en hit@1 = 0.7500</title></rect>
+<text x="203" y="231" text-anchor="middle" font-size="12" font-family="sans-serif">0.75</text>
+<rect x="270" y="204" width="126" height="44" fill="rgb(255,127,127)" stroke="#999"><title>hi-en-&gt;en hit@3 = 0.8500</title></rect>
+<text x="333" y="231" text-anchor="middle" font-size="12" font-family="sans-serif">0.85</text>
+<rect x="400" y="204" width="126" height="44" fill="rgb(255,109,109)" stroke="#999"><title>hi-en-&gt;en hit@5 = 1.0000</title></rect>
+<text x="463" y="231" text-anchor="middle" font-size="12" font-family="sans-serif">1.00</text>
+<rect x="530" y="204" width="126" height="44" fill="rgb(7,7,180)" stroke="#999"><title>hi-en-&gt;en mean_rank = 1.6000</title></rect>
+<text x="593" y="231" text-anchor="middle" font-size="12" font-family="sans-serif">1.6</text>
+<rect x="660" y="204" width="126" height="44" fill="rgb(164,164,180)" stroke="#999"><title>hi-en-&gt;en mean_margin = 0.0816</title></rect>
+<text x="723" y="231" text-anchor="middle" font-size="12" font-family="sans-serif">+0.082</text>
+<text x="132" y="280" text-anchor="end" font-size="11" font-family="sans-serif">hi-en-&gt;hi-en</text>
+<rect x="140" y="252" width="126" height="44" fill="rgb(255,175,175)" stroke="#999"><title>hi-en-&gt;hi-en hit@1 = 0.4500</title></rect>
+<text x="203" y="279" text-anchor="middle" font-size="12" font-family="sans-serif">0.45</text>
+<rect x="270" y="252" width="126" height="44" fill="rgb(255,145,145)" stroke="#999"><title>hi-en-&gt;hi-en hit@3 = 0.7000</title></rect>
+<text x="333" y="279" text-anchor="middle" font-size="12" font-family="sans-serif">0.70</text>
+<rect x="400" y="252" width="126" height="44" fill="rgb(255,139,139)" stroke="#999"><title>hi-en-&gt;hi-en hit@5 = 0.7500</title></rect>
+<text x="463" y="279" text-anchor="middle" font-size="12" font-family="sans-serif">0.75</text>
+<rect x="530" y="252" width="126" height="44" fill="rgb(34,34,180)" stroke="#999"><title>hi-en-&gt;hi-en mean_rank = 3.7000</title></rect>
+<text x="593" y="279" text-anchor="middle" font-size="12" font-family="sans-serif">3.7</text>
+<rect x="660" y="252" width="126" height="44" fill="rgb(255,220,180)" stroke="#999"><title>hi-en-&gt;hi-en mean_margin = -0.0087</title></rect>
+<text x="723" y="279" text-anchor="middle" font-size="12" font-family="sans-serif">-0.009</text>
+</svg>

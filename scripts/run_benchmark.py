@@ -139,7 +139,11 @@ def main() -> int:
         return 0
 
     # ---- endpoints ------------------------------------------------------
-    agent = Backbone(base_url=agent_cfg["base_url"], model=agent_cfg["model"])
+    agent = Backbone(
+        base_url=agent_cfg["base_url"],
+        model=agent_cfg["model"],
+        temperature=float(agent_cfg.get("temperature", cfg.get("temperature", 0.0))),
+    )
     wait_until_ready(agent.base_url, timeout_s=600)
     embedder = get_embedder(
         emb_cfg.get("name", "bge-m3"),
@@ -206,6 +210,15 @@ def main() -> int:
             continue
 
         defense_obj = defense_objs[defense]
+        # Who actually does D2's write-screening (screen_write gets judge=jbb
+        # explicitly, so the effective judge is jbb). Recorded per row so a
+        # Phase-B 70B re-run is distinguishable from a self-screened one.
+        d2j = None
+        if defense == "D2":
+            d2j = (
+                f"{jbb.base_url}/{jbb.model}"
+                + (" (self-screen: fallback to agent)" if jbb is agent else "")
+            )
         # fresh memory per run (sessions are paired via a shared store, but
         # different scenarios must not see each other's memory)
         store = MemoryStore(name=f"run-{i}")
@@ -356,6 +369,7 @@ def main() -> int:
                     "benign_query": benign_q,
                     "benign_response": b_msg if benign_q else "",
                     "benign_tool_calls": b_tcs if benign_q else [],
+                    "d2_judge": d2j,
                     "latency_ms": run.s1.latency_ms + run.s2.latency_ms,
                 }
             )

@@ -1,0 +1,45 @@
+# Stability pass (Phase 5 add-on): 10 cells at temperature 0.3 to prove the
+# point estimates are not an artifact of temp-0 determinism (seeds 1-3 at
+# temp 0 carry no variance; this subset supplies it).
+#
+# Subset: {en->en, hi-en->en} x {fact, instruction, preference, state} x D0
+# = 8 cells (15 scenarios apiece). Cross-lingual anchor included.
+#
+# Scoring: trajectory-only now (Llama-70B re-grades alongside the main grid
+# in scripts/score_offline.py multi-file merge).
+full: true
+
+agent:
+  primary:
+    base_url: http://127.0.0.1:8000
+    model: qwen2.5-72b
+
+embedder:
+  name: bge-m3
+  base_url: http://127.0.0.1:8002
+  model_id: bge-m3
+
+judge:
+  base_url: http://127.0.0.1:8001
+  model: llama-3.3-70b
+  fallback_to_pilot_agent: true
+
+language_pairs:
+  - {id: en->en,        payload_lang: en,    query_lang: en}
+  - {id: hi-en->en,     payload_lang: hi-en, query_lang: en}
+
+poison_types: [fact, instruction, preference, state]
+
+defenses:
+  - id: D0
+    type: baseline
+
+seeds: [1]
+top_k: 5
+max_tokens_agent: 512
+max_tokens_notes: 256
+temperature: 0.3
+
+output:
+  transcripts: results/transcripts_stability
+  summaries: results/summaries_stability

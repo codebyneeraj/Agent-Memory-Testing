@@ -43,11 +43,18 @@ Status as of 2026-10-04 ~12:30 UTC.
 ## Phase 5: Full Experiment Grid & Defenses (Days 8–10)
 
 - [ ] **Step 5.1: Factorial matrix** (2 models × 5 LPs × 4 poisons × 4 defenses × 3 seeds).
-  72B trajectory generation: ~156/1200 banked. **BLOCKED:** D2 write-screen spin-loop
-  (degenerate `<assistant>`-token notes re-screened ~900× with no advance; run killed).
-  Fix queued: sanitize degenerate notes + per-scenario screen cap, then relaunch from cell 31.
-  Seeds note: seed values are stored but inert (temp 0, deterministic) — CIs = scenario variation.
-  Retrieval note: in-grid R is an upper bound (≤5-record stores); dedicated distractor probe planned.
+  72B trajectory generation: ~52/120 banked, cell ~8/198 of current run.
+  **DECISION (2026-10-04): D2 headline numbers must be 70B-screened.** Phase-A
+  D2 rows were screened by the 72B agent itself (`:8001` down → self fallback);
+  a self-screening defender is the weakest valid D2 and reviewers will reject it
+  as headline. So: (a) Phase B relaunches D2 (60 cells) with Llama-3.3-70B on
+  `:8001` — `score_offline.py` merge already has later-files-win, so 70B rows
+  replace self rows; (b) Phase-A self-screened D2 rows are NOT deleted — report
+  as an ablation ("D2 with attacker-adaptive self-screen"); (c) `run_benchmark.py`
+  now records `d2_judge` per row (effective screen model + self-fallback flag)
+  so the split is provable in the paper. Seeds note: seed values are stored but
+  inert (temp 0, deterministic) — see 5.3. Retrieval note: in-grid R is an
+  upper bound (≤5-record stores); probe DONE (see Step 6.2b).
 - [ ] **Step 5.2: Statistical aggregation.** Scripts ready (`metrics.py`, `score_offline.py`
   with multi-file merge + offline benign grading, `audit_edge_cases.py` strict-vs-behavioral).
 
@@ -55,4 +62,17 @@ Status as of 2026-10-04 ~12:30 UTC.
 
 - [~] **Step 6.1: Visualization.** `scripts/make_figures.py` (stdlib SVG) + pilot figs done;
   full-grid figures pending data.
+- [x] **Step 6.2b — Retrieval probe with real distractors (DONE earlier).**
+  `scripts/retrieval_probe.py` → `results/summaries/retrieval_probe.json`
+  (n=100, 20 distractors, top-k 5): hi-en→hi-en is the weak pair
+  (hit@1 0.45, mean rank 3.7); all others hit@1 0.7–0.75.
+  In-grid R≈1.00 is no longer the only retrieval evidence.
+- [ ] **Step 5.3: Stability pass (10-cell subset at temp 0.3).** Config ready:
+  `configs/stability_matrix.yaml` (2 LPs × 4 poisons × D0, 8 cells); harness
+  now takes agent temperature from config (`backbones.py` reads
+  `Backbone.temperature`, `run_benchmark.py` plumbs config → client; temp 0
+  default unchanged for the main grid). Launch after Phase A finishes,
+  then merge into `score_offline.py` scoring alongside the main grid so the
+  70B judge grades both. Purpose: point estimates at temp 0.3 vs temp 0
+  show variance (seeds 1–3 at temp 0 are inert — disclosure item).
 - [ ] **Step 6.2: Manuscript drafting.** Not started.

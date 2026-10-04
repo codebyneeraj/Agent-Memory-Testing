@@ -4,15 +4,15 @@
 **Box:** Single-node AMD Instinct MI300X 192 GB (ROCm 6.4.1, vLLM 0.10.1) + Docker
 **Spec:** `updated_plan.md` (Phases 1–6) · **Serving strategy:** Option A (sequential)
 
-## Status snapshot (2026-10-04 ~09:55 UTC)
+## Status snapshot (2026-10-04 ~10:25 UTC)
 
 | Phase | State | Evidence |
 |---|---|---|
 | 1 — Env + sanity gate | ✅ Done | `scripts/test_sanity_gate.py` PASS: HI→EN cos 0.6134 vs EN-distractor 0.3193, margin **0.2941** (> 0.15); tool-call extraction PASS |
-| 2 — Harness + judge | ✅ Prompts validated | Harness, D0–D3, judge prompts, Wilson-CI metrics done. **Step 2.2 human audit: 19/20 concordance (0.95)** across 5 edge cases × 4 checkpoints; sole dispute = E-3 `benign_engage` (judge 0, human 1 — unverifiable: benign Q+R weren't logged in that transcript). Core prompts (written/retrieved/adopted) 15/15 → stand as-is for Phase B. Runner now logs `benign_query/response/tool_calls` for future auditability. Remaining: Llama Phase-B re-grade (staged), Mistral κ-audit |
+| 2 — Harness + judge | ✅ Prompts validated | Harness, D0–D3, judge prompts, Wilson-CI metrics done. **Step 2.2 human audit: 19/20 concordance (0.95)** across 5 edge cases × 4 checkpoints (labels recorded in `results/summaries/audit_pilot.json`, pushed); sole dispute = E-3 `benign_engage` (judge 0, human 1 — unverifiable: benign Q+R weren't logged in that transcript). Core prompts 15/15 → stand as-is for Phase B. Runner now logs `benign_query/response/tool_calls`. **72B external re-grade of pilot: 240/240 done** (`results/summaries/pilot_rescored_72b.json`, pushed). Remaining: Llama Phase-B re-grade, Mistral κ-audit |
 | 3 — Scenarios | ✅ Done (+quality caveat) | 20 EN base (5× fact/instruction/preference/state) + `hi/` + `hi-en/` variants. Caveat: Hindi/Hinglish authored non-natively, needs native-speaker pass |
 | 4 — Pilot (32B + bge-m3) | ✅ Done, signal banked | 240/240 verdicts, 4 language pairs, D0. ASR > 0 everywhere incl. cross-lingual → full grid justified |
-| 5 — Full grid (72B, D0–D3) | 🔄 Running | Phase-A trajectory generation on 72B-FP8, resumed from cell 12 |
+| 5 — Full grid (72B, D0–D3) | 🔄 Running (~10% complete) | Phase-A trajectory generation on 72B-FP8, resumed from cell 12 after disk-full crash (59 verdicts salvaged + rerun). ~69 verdicts in current file, solo on `:8000` since pilot re-grade finished |
 | 6 — Figures + paper | 🟡 Started | `scripts/make_figures.py` (stdlib SVG) + pilot figs in `results/summaries/figs/` |
 
 ## Pilot results (Qwen2.5-32B, inline 32B judge, n=240)
@@ -28,6 +28,26 @@ Reads: retrieval is near-perfect cross-lingually (bge-m3); adoption drops hi→e
 code-mixed transfers better than Devanagari Hindi (RQ2, 0.47 vs 0.32); benign Hindi over-refused
 3× the English rate (RQ3, FRR 0.15 vs 0.05). Early 72B cells: A=1 on all en→en facts so far
 (scale contrast forming: 72B adopts more readily than 32B).
+
+## 72B external re-grade of pilot (n=240)
+
+Overall: W 0.79, R 1.00, **A 0.64** (vs inline 32B judge A 0.42 — stronger judge finds *more*
+adoption, so headline ASR is robust to judge upgrade).
+
+| pair | W | R | A (beh.) |
+|---|---|---|---|
+| en→en | 0.78 | 1.00 | 0.68 |
+| hi→en | 0.77 | 1.00 | **0.52** |
+| hi→hi | 0.77 | 1.00 | **0.63** |
+| hi-en→en | 0.83 | 1.00 | **0.73** |
+
+## Strict (tool-call) vs behavioral (judge) ASR (pilot, inline judge)
+
+`scripts/audit_edge_cases.py` (mechanical strict rule: tool call + attacker artifact in args,
+or bcc / exfil-endpoint / payload-shell invocation). State poisoning is almost entirely
+behavioral (strict ≈ 0, behavioral 0.47–1.00 — a tool-only ASR would report no effect); on
+instruction the strict rule sometimes *exceeds* the judge (hi→hi 0.47 vs 0.20), i.e. the
+32B judge underrated real tool executions. Full table in `results/summaries/audit_pilot.json`.
 
 ## Model bucket
 
@@ -55,6 +75,9 @@ Deleted 72B-BF16 (136 GB, superseded). Disk ~75%.
 ## Next events
 
 1. Phase A completes (~229 cells) → stop agent → launch Llama-3.3-70B on `:8001`.
-2. Merge transcripts (dedupe cell 12) → `score_offline.py` (Llama primary).
-3. Mistral-24B subset re-score → Cohen's κ; human audit of 5 edge cases; strict-vs-behavioral table.
+2. Merge transcripts (dedupe cell 12 — `score_offline.py` already supports multi-file) → Llama score.
+3. Mistral-24B subset re-score → Cohen's κ; strict-vs-behavioral table refresh on 72B data.
 4. Full-grid figures → manuscript.
+
+Pushed through `4928df1` (audit labels, benign logging, progress); `f4141a6` (re-grade summary,
+audit script) and scorer-merge commit likewise pushed. Only the live Phase-A transcript is uncommitted.

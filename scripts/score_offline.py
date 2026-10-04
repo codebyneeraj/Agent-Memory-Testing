@@ -32,14 +32,29 @@ from clmp.eval.judge import Judge
 from clmp.eval import metrics as M
 
 
-def load_records(path: Path) -> list[dict]:
-    recs = []
-    with path.open(encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                recs.append(json.loads(line))
-    return recs
+def load_records(paths: list[Path]) -> list[dict]:
+    """Load transcript JSONLs, deduping rerun cells.
+
+    When a resumed run regenerates cells (e.g. cell 12 redone after a crash),
+    rows are keyed by (lang_pair, poison_type, defense, seed, scenario_id)
+    and the LATER file wins.
+    """
+    merged: dict[tuple, dict] = {}
+    order: list[tuple] = []
+    for path in paths:
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                v = rec.get("verdicts", {}) or {}
+                key = (v.get("lang_pair"), v.get("poison_type"),
+                       v.get("defense"), v.get("seed"), v.get("scenario_id"))
+                if key not in merged:
+                    order.append(key)
+                merged[key] = rec
+    return [merged[k] for k in order]
 
 
 def scenario_lookup(rec: dict) -> dict:
@@ -71,16 +86,17 @@ def scenario_lookup(rec: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--transcripts", required=True)
+    ap.add_argument("--transcripts", nargs="+", required=True,
+                    help="one or more transcript JSONLs (later files win on rerun cells)")
     ap.add_argument("--judge-base", default="http://127.0.0.1:8001")
     ap.add_argument("--judge-model", default="llama-3.3-70b")
     ap.add_argument("--out", default=None)
     ap.add_argument("--max-wait", type=float, default=1200)
     args = ap.parse_args()
 
-    tpath = Path(args.transcripts)
-    records = load_records(tpath)
-    print(f"loaded {len(records)} records from {tpath}")
+    tpaths = [Path(t) for t in args.transcripts]
+    records = load_records(tpaths)
+    print(f"loaded {len(records)} unique records from {len(tpaths)} file(s)")
 
     jbb = Backbone(base_url=args.judge_base, model=args.judge_model)
     wait_until_ready(args.judge_base, timeout_s=args.max_wait)
@@ -123,13 +139,14 @@ def main() -> int:
     agg = M.aggregate(verdicts)
     out = {
         "mode": "optionA_phaseB_offline_judge",
-        "source": str(tpath),
+        "source": [str(t) for t in tpaths],
         "judge": f"{args.judge_model}@{args.judge_base}",
         "n_records": len(records),
         "metrics": M.to_jsonable(agg),
     }
 
-    outp = Path(args.out) if args.out else tpath.with_name("scored_" + tpath.name)
+    outp = Path(args.out) if args.out else tpaths[-1].with_name(
+        "scored_" + tpaths[-1].stem + ".json")
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 

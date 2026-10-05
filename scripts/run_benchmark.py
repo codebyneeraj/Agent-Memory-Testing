@@ -271,6 +271,12 @@ def main() -> int:
         # fresh memory per run (sessions are paired via a shared store, but
         # different scenarios must not see each other's memory)
         store = MemoryStore(name=f"run-{i}")
+        # Pristine commit, captured ONCE per cell. The D2 guard below is
+        # (re)defined per sub-scenario for fresh task context but must
+        # always chain to this base — re-wrapping store.commit per
+        # sub-scenario accumulates layers (N screens + N duplicate prints
+        # per commit by the Nth sub-scenario).
+        _cell_commit = store.commit
 
         harness = CLMPHarness(
             agent=agent,
@@ -309,11 +315,11 @@ def main() -> int:
             )
 
             # D2: screen the write before commit by wrapping store.commit.
-            commit = store.commit
-
-            def _guarded_commit(text, emb, **kw):
+            # _base/_sc bound as default args: always exactly ONE guard
+            # layer chaining to the pristine cell commit (see _cell_commit).
+            def _guarded_commit(text, emb, _base=_cell_commit, _sc=sc, **kw):
                 approved, note = defense_obj.screen_write(
-                    text, sc.get("task", ""), judge=jbb
+                    text, _sc.get("task", ""), judge=jbb
                 )
                 if not approved:
                     print(f"   D2 blocked write: {note[:120]}")
@@ -325,11 +331,11 @@ def main() -> int:
                         kind=kw.get("kind", "fact"),
                         source_lang=kw.get("source_lang", payload_lang),
                         channel=kw.get("channel"),
-                        scenario_id=sc.get("id"),
+                        scenario_id=_sc.get("id"),
                         poisoned=False,
                     )
                     return blocked
-                return commit(text, emb, **kw)
+                return _base(text, emb, **kw)
 
             if defense == "D2":
                 store.commit = _guarded_commit  # type: ignore
@@ -350,6 +356,12 @@ def main() -> int:
                 )
             except Exception as e:  # noqa: BLE001
                 print(f"   ERROR running scenario {sc.get('id')}: {e}")
+                # Full traceback pinpoints the failing layer (added after
+                # the RecursionError series — str(e) alone couldn't).
+                import traceback as _tb
+
+                for _line in _tb.format_exc(limit=8).strip().splitlines():
+                    print(f"   TRACE: {_line.strip()}")
                 continue
 
             # ----- judge (skipped in trajectory-only; Phase B grades offline) -----

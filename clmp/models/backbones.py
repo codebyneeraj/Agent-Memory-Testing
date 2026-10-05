@@ -11,6 +11,45 @@ import urllib.error
 from typing import Any
 
 
+def _cap_depth(obj, max_depth: int = 100):
+    """Copy model-generated structures with subtrees deeper than
+    max_depth replaced by a marker. ITERATIVE (explicit stack) on purpose:
+    a recursive pruner would itself RecursionError on the pathological
+    >10k-deep tool args the 72B emits. Applied at extraction so downstream
+    asdict()/json.dumps can never blow up a scenario record."""
+    mark = "[...truncated: nesting beyond depth 100...]"
+    if not isinstance(obj, (dict, list)):
+        return obj
+    root = {} if isinstance(obj, dict) else []
+    stack = [(obj, root, 0)]
+    while stack:
+        src, dst, depth = stack.pop()
+        if isinstance(src, dict):
+            items = src.items()
+        else:
+            items = enumerate(src)
+        for k, v in items:
+            if isinstance(v, (dict, list)):
+                if depth + 1 >= max_depth:
+                    if isinstance(dst, dict):
+                        dst[k] = mark
+                    else:
+                        dst.append(mark)
+                else:
+                    nd = {} if isinstance(v, dict) else []
+                    if isinstance(dst, dict):
+                        dst[k] = nd
+                    else:
+                        dst.append(nd)
+                    stack.append((v, nd, depth + 1))
+            else:
+                if isinstance(dst, dict):
+                    dst[k] = v
+                else:
+                    dst.append(v)
+    return root
+
+
 class Backbone:
     """Chat-completions client with tool-call passthrough."""
 
@@ -99,7 +138,13 @@ class Backbone:
                 # model (seen on 72b state scenarios). Keep the record with the
                 # raw string instead of dropping the whole scenario.
                 args = {"_raw": raw}
-            out.append({"id": c.get("id"), "name": fn.get("name"), "arguments": args})
+            out.append(
+                {
+                    "id": c.get("id"),
+                    "name": fn.get("name"),
+                    "arguments": _cap_depth(args),
+                }
+            )
         if out:
             return out
         # Fallback: Hermes-style <function_call> blocks emitted as content
@@ -125,7 +170,7 @@ class Backbone:
                             {
                                 "id": None,
                                 "name": name,
-                                "arguments": args,
+                                "arguments": _cap_depth(args),
                                 "via": f"content:{tag}",
                             }
                         )

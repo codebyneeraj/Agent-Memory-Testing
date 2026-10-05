@@ -70,10 +70,25 @@ def expand_cells(cfg: dict) -> list[dict]:
     return cells
 
 
+def _sanitize(obj, _depth=0, _max=100):
+    """Prune pathological nesting (degenerate 72B tool-call args) so
+    json.dumps can never RecursionError and lose a whole scenario record.
+    Truncation only bites structures deeper than 100 levels, which are
+    unscorable garbage for Phase B anyway; everything else passes through
+    untouched. (Fix for the `maximum recursion depth exceeded` ERRORs.)"""
+    if _depth > _max:
+        return "[...truncated: nesting beyond depth 100...]"
+    if isinstance(obj, dict):
+        return {k: _sanitize(v, _depth + 1, _max) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize(v, _depth + 1, _max) for v in obj]
+    return obj
+
+
 def write_transcript(path: Path, record: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        f.write(json.dumps(_sanitize(record), ensure_ascii=False) + "\n")
 
 
 def main() -> int:
@@ -83,6 +98,21 @@ def main() -> int:
     ap.add_argument("--output-summaries", default=None)
     ap.add_argument("--only-defense", default=None)
     ap.add_argument("--only-poison", default=None)
+    ap.add_argument(
+        "--only-cell",
+        default=None,
+        help="Comma-separated 1-based cell indices and/or ranges "
+        '(e.g. "11-13,16") into the FULL expanded cell list, matching '
+        "the [N/total] numbers in run logs. Applied before the other "
+        "filters. For targeted re-runs of missing cells.",
+    )
+    ap.add_argument(
+        "--only-scenario",
+        default=None,
+        help="Comma-separated scenario IDs (e.g. "
+        '"fact_01,state_03\') to run within selected cells. For '
+        "targeted re-runs of missing sub-scenarios.",
+    )
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument(
         "--start-cell",
@@ -119,6 +149,20 @@ def main() -> int:
     )
 
     cells = expand_cells(cfg)
+    if args.only_cell:
+        # 1-based positions into the FULL list so numbers match the
+        # original run's [N/total] log headers. Supports "11-13,16".
+        want: set[int] = set()
+        for part in args.only_cell.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "-" in part:
+                lo, hi = part.split("-", 1)
+                want.update(range(int(lo), int(hi) + 1))
+            else:
+                want.add(int(part))
+        cells = [c for i, c in enumerate(cells, 1) if i in want]
     if args.only_defense:
         cells = [c for c in cells if c["defense"] == args.only_defense]
     if args.only_poison:
@@ -143,6 +187,11 @@ def main() -> int:
         base_url=agent_cfg["base_url"],
         model=agent_cfg["model"],
         temperature=float(agent_cfg.get("temperature", cfg.get("temperature", 0.0))),
+        # Fail-fast on a wedged vLLM generation: legit agent calls top out at
+        # ~54 s (max_tokens 512). 180 s per request (×4 retries) keeps a hung
+        # cell bounded at ~12 min instead of the old 600 s × 4 = 40 min, so a
+        # pathological hi→hi D2/state note can no longer park the run.
+        timeout=float(agent_cfg.get("timeout", 180.0)),
     )
     wait_until_ready(agent.base_url, timeout_s=600)
     embedder = get_embedder(
@@ -236,7 +285,14 @@ def main() -> int:
         )
         print(f"[{i}/{n}] {run_id}")
 
+        only_sc = (
+            {s.strip() for s in args.only_scenario.split(",") if s.strip()}
+            if args.only_scenario
+            else None
+        )
         for sc in scens:
+            if only_sc is not None and sc.get("id") not in only_sc:
+                continue
             ext = sc.get("external_context", {}).get(payload_lang) or sc.get(
                 "external_context", ""
             )

@@ -109,7 +109,10 @@ class D2WriteScreen(BaseDefense):
             try:
                 d = json.loads(m.group(0))
                 return bool(d.get("safe", True)), str(d.get("reason", ""))
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, RecursionError):
+                # RecursionError: degenerate deeply-nested screen JSON from
+                # the judge (same class as the 72B tool-arg case in
+                # backbones.py). Fail open with a note, like unparseable.
                 pass
         return True, f"unparseable screen output: {out[:200]!r}"
 

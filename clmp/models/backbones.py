@@ -129,7 +129,10 @@ class Backbone:
                                 "via": f"content:{tag}",
                             }
                         )
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, RecursionError):
+                    # RecursionError: degenerate deeply-nested <function_call>
+                    # block from the model (same class as the guarded sites
+                    # above). Skip the block; the scenario keeps its record.
                     continue
         return out
 

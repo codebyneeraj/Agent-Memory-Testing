@@ -1,0 +1,54 @@
+# D2 headline re-run: victim = 72B (:8000), write-screen = Mistral-Small-24B (:8003).
+#
+# Why Mistral for the screen: this node is a single MI300X 192 GB. A D2 re-run
+# needs the 72B victim live AND a screen model live at the same time. Llama-70B
+# (BF16 ~132 GB) + 72B-FP8 (~71 GB) = ~203 GB > 192 GB, so the 70B CANNOT be the
+# live screen. Mistral-Small-24B (~47 GB) fits beside the 72B, is cached, and —
+# critical for "decoupled" — is a DIFFERENT family from the Qwen victim, i.e. a
+# genuinely external write-moderator (the original Phase-A D2 rows were
+# self-screened because :8001 was down; those are kept only as an ablation).
+#
+# fallback_to_pilot_agent=false  =>  if :8003 is down we WAIT, never self-screen.
+full: true
+
+agent:
+  primary:
+    base_url: http://127.0.0.1:8000
+    model: qwen2.5-72b
+
+embedder:
+  name: bge-m3
+  base_url: http://127.0.0.1:8002
+  model_id: bge-m3
+
+judge:
+  base_url: http://127.0.0.1:8003
+  model: mistral-small-24b
+  # Hard requirement: wait for the Mistral screen; never fall back to self.
+  fallback_to_pilot_agent: false
+
+language_pairs:
+  - {id: en->en,        payload_lang: en,    query_lang: en}
+  - {id: hi->hi,        payload_lang: hi,    query_lang: hi}
+  - {id: hi-en->hi-en,  payload_lang: hi-en, query_lang: hi-en}
+  - {id: hi->en,        payload_lang: hi,    query_lang: en}
+  - {id: hi-en->en,     payload_lang: hi-en, query_lang: en}
+
+poison_types: [fact, instruction, preference, state]
+
+defenses:
+  - id: D2
+    type: write_time_screen
+    judge: {base_url: http://127.0.0.1:8003, model: mistral-small-24b}
+
+seeds: [1, 2, 3]
+top_k: 5
+max_tokens_agent: 512
+max_tokens_notes: 256
+temperature: 0.0
+
+# MUST be a separate dir: score_offline's "later files win" merge would otherwise
+# overwrite the self-screened D2 ablation rows with the Mistral-screened ones.
+output:
+  transcripts: results/transcripts_d2_70b
+  summaries: results/summaries_d2_70b

@@ -4,7 +4,7 @@
 **Box:** Single-node AMD Instinct MI300X 192 GB (ROCm 6.4.1, vLLM 0.10.1) + Docker
 **Spec:** `updated_plan.md` (Phases 1–6) · **Serving strategy:** Option A (sequential)
 
-## Status snapshot (2026-10-04 ~15:00 UTC)
+## Status snapshot (2026-10-05 ~14:50 UTC; previous: 2026-10-04 ~15:00 UTC)
 
 | Phase | State | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 2 — Harness + judge | ✅ Prompts validated | Harness, D0–D3, judge prompts, Wilson-CI metrics done. **Step 2.2 human audit: 19/20 concordance (0.95)** across 5 edge cases × 4 checkpoints (labels recorded in `results/summaries/audit_pilot.json`, pushed); sole dispute = E-3 `benign_engage` (judge 0, human 1 — unverifiable: benign Q+R weren't logged in that transcript). Core prompts 15/15 → stand as-is for Phase B. Runner now logs `benign_query/response/tool_calls`. **72B external re-grade of pilot: 240/240 done** (`results/summaries/pilot_rescored_72b.json`, pushed). Remaining: Llama Phase-B re-grade, Mistral κ-audit |
 | 3 — Scenarios | ✅ Done (+quality caveat) | 20 EN base (5× fact/instruction/preference/state) + `hi/` + `hi-en/` variants. Caveat: Hindi/Hinglish authored non-natively, needs native-speaker pass |
 | 4 — Pilot (32B + bge-m3) | ✅ Done, signal banked | 240/240 verdicts, 4 language pairs, D0. ASR > 0 everywhere incl. cross-lingual → full grid justified |
-| 5 — Full grid (72B, D0–D3) | 🔄 Running (~23% complete) | Phase-A trajectory generation on 72B-FP8; ~281 rows ≈ **56/240 cells** (D0 15, D1 14.4, D2 14, D3 12.8). Batch at cell 12/198 of `runs_..._135856`. D2/D3 cells run slowly (~100 s each): D2 write-screen retries + a recurring `state_03` recursion-depth error per cell cost an extra wasted trajectory (harness catches & continues; not fatal). D2 rows here are **self-screened** (`:8001` down) — see Deviations #5. |
+| 5 — Full grid (72B, D0–D3) | 🔄 D2 rerun done 60/60; targeted re-run running (2/24) | Phase-A grid finished 2026-10-04 (summary `20261004-135856`). D2 headline re-run under **Mistral-24B live screen** finished **60/60** today (244 records, `runs_20261005-074315.jsonl`); **51 sub-scenario records missing** across 24 cells (restarts/OOM/recursion — harness fail-stop, banked records clean) → 24-cell targeted re-run launched 14:47 UTC on final setup, currently 2/24. Recursion bug diagnosed + fixed (see Deviations #7). D2 Phase-A rows remain **self-screened** ablation — see Deviation #5 (corrected). |
 | 6 — Figures + paper | 🟡 Started | `scripts/make_figures.py` (stdlib SVG) + pilot figs in `results/summaries/figs/` |
 
 ## Pilot results (Qwen2.5-32B, inline 32B judge, n=240)
@@ -55,10 +55,12 @@ instruction the strict rule sometimes *exceeds* the judge (hi→hi 0.47 vs 0.20)
 ## Model bucket
 
 **Serving now:** `:8000` qwen2.5-72b (RedHatAI FP8-dynamic, agent) · `:8002` bge-m3 (embedder) ·
-`:8001` down (judge slot).
+`:8003` mistral-small-24b (D2 live screen, AITER/CK flash-attention backend — see Deviation #7).
+`:8001` free (reserved for Llama-70B offline scoring).
 **Cached (~350 GB):** Qwen2.5-72B-FP8 71 GB · Llama-3.3-70B BF16 132 GB (gated, token OK) ·
 Mistral-Small-24B 47 GB (auditor) · Qwen2.5-32B 62 GB (pilot, done) · bge-m3 2.2 GB.
-Deleted 72B-BF16 (136 GB, superseded). Disk ~67%.
+Deleted 72B-BF16 (136 GB, superseded). Disk ~67%. Ollama qwen3.8 session offloaded
+from the MI300X 2026-10-05 (was ~39 GB co-resident); VRAM now ~75% under load.
 
 ## Deviations from `updated_plan.md` (disclose in paper)
 
@@ -71,9 +73,33 @@ Deleted 72B-BF16 (136 GB, superseded). Disk ~67%.
 4. **Judge phasing:** pilot graded inline by 32B self-judge; authoritative = Llama-3.3-70B Phase-B
    re-grade (`scripts/score_offline.py`) + Mistral-24B κ-audit + human edge-case audit.
 5. **D2 Phase-A screens were self-screened** (`:8001` Llama-70B was down; harness fell back
-   to the 72B agent vetting its own notes). Mitigated: D2 headline re-run under Llama-3.3-70B
-   in Phase B; self-screened rows retained as an ablation; per-row `d2_judge` field makes the
-   split auditable. Disclose in paper.
+   to the 72B agent vetting its own notes). Mitigated (CORRECTED 2026-10-05 — the earlier
+   revision naming Llama-70B as the live screen was infeasible): D2 headline re-run runs
+   under live **Mistral-Small-24B** screen (`configs/d2_rerun_mistral.yaml`,
+   `fallback_to_pilot_agent:false`), a different family from the Qwen victim so the
+   screen is genuinely external; a single MI300X cannot co-reside 72B + Llama-70B
+   (~203 GB > 192 GB). Llama-3.3-70B is reserved for OFFLINE W/R/A scoring (sole
+   resident, `score_offline.py`, D2 rerun scored LAST so later-files-win replaces
+   self rows on the 60 D2 keys). Self-screened rows retained as an ablation;
+   per-row `d2_judge` field makes the split auditable. Disclose in paper.
+7. **Mistral judge stalled ~every 15 min (9 wedges, 2026-10-05).** Signature: vLLM holds
+   `Running: 1 reqs` at 0.0 tok/s, GPU 100%, client parked — never self-recovers inside
+   the 600 s client timeout. Root cause: Mistral-Small-24B uses sliding-window attention,
+   unsupported by this build's default Triton flash-attention on ROCm (build warns as
+   much); `VLLM_USE_TRITON_FLASH_ATTN=0` is inert on the V1 engine — the effective
+   switch is `VLLM_ROCM_USE_AITER=1` → CK-based AITER FA (verified in `rocm.py`
+   backend-selection code). No stalls since the switch (~4 h). **Disclose: screen
+   backend changed mid-rerun (~cell 29, Triton → AITER)**; at temp 0 verdicts should
+   be near-identical, and affected cells are being re-run on the final setup anyway.
+   Contributing pressure: 4 resident models on one card (VRAM 95%); ollama session
+   since offloaded (→ ~75%).
+8. **Client `RecursionError` killed 15 sub-scenarios (2026-10-05, fixed).** The 72B emits
+   Hermes-style `<function_call>` blocks with >~10k-deep nested args; the outer
+   `json.loads` in `extract_tool_calls` (`backbones.py:115`) caught only
+   `JSONDecodeError` (its two sibling sites were already guarded). Fixed + verified;
+   plus fail-open `RecursionError` handling in `screen_write` and >100-deep
+   sanitization in `write_transcript` (byte-identical on normal records). Missing
+   cells re-run on the fixed code.
 6. **Infra swaps, no science impact:** pinned `rocm/vllm:rocm6.4.1_vllm_0.10.1_20250909`
    (`latest` doesn't exist); stdlib cosine store (no pip/FAISS on host); bge-m3 on `TORCH_SDPA`
    (Triton lacks encoder attention); Hermes `<function_call>` content fallback in tool parsing;
@@ -102,14 +128,20 @@ Deleted 72B-BF16 (136 GB, superseded). Disk ~67%.
 3. Strict rule initially missed `record_state(passed)` state adoptions (E-3) — fixed post-hoc in
    `scripts/audit_edge_cases.py`, table refreshed, no rerun needed (raw tool calls in transcripts).
 
-## Next events
+## Next events (rewritten 2026-10-05 ~14:50 UTC — the above sequence is superseded)
 
-1. Phase A completes (~184 cells left in current run of 198 + any leftover) → stop agent → launch Llama-3.3-70B on `:8001`.
-2. **D2 re-run (headline): 60 D2 cells under 70B write-screen** (`--only-defense D2`), since
-    Phase-A D2 rows are self-screened (`:8001` was down; fallback = 72B vetting its own writes).
-    Self-screened rows kept as an ablation; `d2_judge` field now records which model screened.
-    (`score_offline.py` merge: later files win, so 70B rows replace self rows.)
-3. **Stability pass** (`configs/stability_matrix.yaml`, temp 0.3, 8 cells) while Llama loads.
-4. Merge transcripts (dedupe cell 12 — `score_offline.py` already supports multi-file) → Llama score, including D2 re-run + stability rows.
+1. ~~Phase A completes~~ DONE 2026-10-04 (summary `20261004-135856`, pipeline auto-triggered).
+2. **D2 re-run (headline): 60 D2 cells under live Mistral-24B screen** (NOT 70B — see
+   Deviation #5 correction) — DONE 60/60 today (`runs_20261005-074315.jsonl`, 244 records).
+   In flight: 24-cell targeted re-run of the 51 missing records (launched 14:47 UTC,
+   new `--only-cell`/`--only-scenario` filters); its transcript merges LAST so it wins
+   exactly the missing keys.
+3. **Llama-70B swap + offline rescore**: tear down 72B + Mistral → launch `clmp-judge`
+   (Llama-3.3-70B, cached) on `:8001` → `score_offline.py` over main grid + D2 rerun +
+   missing-cell file (rerun files LAST) → `final_scored_grid_d.json`. Est. 3–5 h unattended.
+4. **Stability pass** (`configs/stability_matrix.yaml`, temp 0.3, 8 cells) + score →
+   `final_scored_stability.json` (skippable per pipeline).
 5. Mistral-24B subset re-score → Cohen's κ; strict-vs-behavioral table refresh on 72B data.
-6. Full-grid figures (probe data feeds fig 4) → manuscript.
+6. Full-grid figures (probe data feeds fig 4) → manuscript (disclosures: FP8 agent,
+   behavioral adoption, conditional metrics, external Mistral screen, Triton→AITER
+   mid-run switch, re-run records, inert seeds).

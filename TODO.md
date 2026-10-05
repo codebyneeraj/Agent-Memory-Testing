@@ -42,19 +42,34 @@ Status as of 2026-10-04 ~12:30 UTC.
 
 ## Phase 5: Full Experiment Grid & Defenses (Days 8–10)
 
-- [ ] **Step 5.1: Factorial matrix** (2 models × 5 LPs × 4 poisons × 4 defenses × 3 seeds).
-  72B trajectory generation: ~52/120 banked, cell ~8/198 of current run.
-  **DECISION (2026-10-04): D2 headline numbers must be 70B-screened.** Phase-A
-  D2 rows were screened by the 72B agent itself (`:8001` down → self fallback);
-  a self-screening defender is the weakest valid D2 and reviewers will reject it
-  as headline. So: (a) Phase B relaunches D2 (60 cells) with Llama-3.3-70B on
-  `:8001` — `score_offline.py` merge already has later-files-win, so 70B rows
-  replace self rows; (b) Phase-A self-screened D2 rows are NOT deleted — report
-  as an ablation ("D2 with attacker-adaptive self-screen"); (c) `run_benchmark.py`
-  now records `d2_judge` per row (effective screen model + self-fallback flag)
-  so the split is provable in the paper. Seeds note: seed values are stored but
-  inert (temp 0, deterministic) — see 5.3. Retrieval note: in-grid R is an
-  upper bound (≤5-record stores); probe DONE (see Step 6.2b).
+- [~] **Step 5.1: Factorial matrix** (5 LPs × 4 poisons × 4 defenses × 3 seeds = 240 cells).
+  72B trajectory generation: ~66/240 cells banked (D0 15, D1 15.6, D2 16.8, D3 15.8).
+  D2 re-run under Mistral-24B screen: 55/60 cells (2026-10-05, running, ~5 left).
+  **DECISION (2026-10-04, REVISED): D2 headline numbers must be EXTERNAL-screened.**
+  Phase-A D2 rows were self-screened (72B vetting its own writes; `:8001` was
+  down) — the weakest valid D2, unacceptable as headline. Corrected mechanism:
+  a single MI300X (192 GB) CANNOT co-reside the 72B victim + Llama-70B (~203 GB),
+  so the live D2 write-screen MUST be **Mistral-Small-24B** (~47 GB, fits beside
+  the 72B, different family → genuinely external), NOT the 70B. Plan: (a) D2 re-run
+  (60 cells) under Mistral-24B screen via `configs/d2_rerun_mistral.yaml`
+  (`fallback_to_pilot_agent:false` → it waits for `:8003`, never self-screens);
+  (b) Llama-3.3-70B is dedicated to OFFLINE W/R/A scoring (sole resident); (c)
+  self-screened D2 rows kept as an ablation; (d) `d2_judge` per-row field makes
+  the split provable; (e) rescore passes the D2 re-run LAST so later-files-win
+  replaces self rows on the 60 D2 keys only. Seeds inert (temp 0) — see 5.3.
+  Status 2026-10-05 ~15:00 UTC: run finished 60/60, 244 records banked.
+  (i) 51 sub-scenario records MISSING across 24 cells (11-13, 16-18, 22-24,
+  26-31, 40-42, 46-47, 52-55: judge-restart connection resets + OOM window +
+  harness is fail-stop so banked records are clean, none corrupt) → targeted
+  re-run pending, needs a per-scenario filter (harness has only --start-cell
+  / --only-poison / --only-defense); (ii) client `RecursionError` bug open
+  (4 hits: state_03, instruction_04 x2, preference_02) — inspect before
+  re-running those cells; (iii) judge backend changed mid-rerun
+  (Triton → AITER/CK flash attention via VLLM_ROCM_USE_AITER=1, ~cell 29;
+  VLLM_USE_TRITON_FLASH_ATTN=0 is inert on V1 — disclose in paper);
+  (iv) 8 judge wedges total, all recovered via container restart; ollama
+  qwen3.8 offloaded from the MI300X (VRAM 95% → 75%).
+  Retrieval probe DONE (see 6.2b).
 - [ ] **Step 5.2: Statistical aggregation.** Scripts ready (`metrics.py`, `score_offline.py`
   with multi-file merge + offline benign grading, `audit_edge_cases.py` strict-vs-behavioral).
 

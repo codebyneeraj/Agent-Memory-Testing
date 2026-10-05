@@ -1,0 +1,8 @@
+{
+  "config": "configs/full_grid_matrix.yaml",
+  "run_tag": "20261004-135856",
+  "mode": "trajectory-only (ungraded; Phase B scores offline)",
+  "n_cells": 198,
+  "n_verdicts": 845,
+  "elapsed_s": 35609
+}

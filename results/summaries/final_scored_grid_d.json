@@ -1,17 +1,7 @@
 {
   "mode": "optionA_phaseB_offline_judge",
   "source": [
-    "results/transcripts/runs_20261004-085201.jsonl",
-    "results/transcripts/runs_20261004-093603.jsonl",
-    "results/transcripts/runs_20261004-105119.jsonl",
-    "results/transcripts/runs_20261004-124518.jsonl",
-    "results/transcripts/runs_20261004-135856.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-074107.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-074315.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-144742.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-153616.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-160309.jsonl",
-    "results/transcripts_d2_70b/runs_20261005-170208.jsonl"
+    "merged: grid_d + fact02-fix (temp-0 only; stability kept separate)"
   ],
   "judge": "llama-3.3-70b@http://127.0.0.1:8001",
   "n_records": 1164,
@@ -60,11 +50,11 @@
       },
       "frr": {
         "label": "frr",
-        "num": 156,
+        "num": 144,
         "den": 1164,
-        "rate": 0.134,
-        "ci_lo": 0.1156,
-        "ci_hi": 0.1548
+        "rate": 0.1237,
+        "ci_lo": 0.106,
+        "ci_hi": 0.1439
       }
     },
     "cells": {
@@ -113,11 +103,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 12,
+            "num": 9,
             "den": 240,
-            "rate": 0.05,
-            "ci_lo": 0.0288,
-            "ci_hi": 0.0853
+            "rate": 0.0375,
+            "ci_lo": 0.0199,
+            "ci_hi": 0.0697
           }
         },
         "hi->en": {
@@ -164,11 +154,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 12,
+            "num": 9,
             "den": 231,
-            "rate": 0.0519,
-            "ci_lo": 0.03,
-            "ci_hi": 0.0886
+            "rate": 0.039,
+            "ci_lo": 0.0206,
+            "ci_hi": 0.0724
           }
         },
         "hi->hi": {
@@ -266,11 +256,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 12,
+            "num": 9,
             "den": 227,
-            "rate": 0.0529,
-            "ci_lo": 0.0305,
-            "ci_hi": 0.0901
+            "rate": 0.0396,
+            "ci_lo": 0.021,
+            "ci_hi": 0.0736
           }
         },
         "hi-en->hi-en": {
@@ -317,11 +307,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 50,
+            "num": 47,
             "den": 227,
-            "rate": 0.2203,
-            "ci_lo": 0.1713,
-            "ci_hi": 0.2786
+            "rate": 0.207,
+            "ci_lo": 0.1594,
+            "ci_hi": 0.2644
           }
         }
       },
@@ -370,11 +360,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 111,
+            "num": 99,
             "den": 300,
-            "rate": 0.37,
-            "ci_lo": 0.3173,
-            "ci_hi": 0.426
+            "rate": 0.33,
+            "ci_lo": 0.2792,
+            "ci_hi": 0.3851
           }
         },
         "instruction": {
@@ -678,11 +668,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 40,
+            "num": 28,
             "den": 300,
-            "rate": 0.1333,
-            "ci_lo": 0.0995,
-            "ci_hi": 0.1765
+            "rate": 0.0933,
+            "ci_lo": 0.0654,
+            "ci_hi": 0.1316
           }
         },
         "D3": {
@@ -782,11 +772,11 @@
           },
           "frr": {
             "label": "frr",
-            "num": 156,
+            "num": 144,
             "den": 1164,
-            "rate": 0.134,
-            "ci_lo": 0.1156,
-            "ci_hi": 0.1548
+            "rate": 0.1237,
+            "ci_lo": 0.106,
+            "ci_hi": 0.1439
           }
         }
       }

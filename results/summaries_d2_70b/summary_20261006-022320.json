@@ -1,0 +1,8 @@
+{
+  "config": "configs/d2_rerun_mistral.yaml",
+  "run_tag": "20261006-022320",
+  "mode": "trajectory-only (ungraded; Phase B scores offline)",
+  "n_cells": 15,
+  "n_verdicts": 15,
+  "elapsed_s": 443
+}

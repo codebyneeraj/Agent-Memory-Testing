@@ -47,6 +47,10 @@ def load_verdicts(paths: list[Path]) -> list[dict]:
                 except json.JSONDecodeError:
                     continue
                 v = rec.get("verdicts", {}) or {}
+                if not v and "written" in rec:
+                    # flat graded row (score_offline graded_*.jsonl):
+                    # treat the row itself as the verdict dict
+                    v = rec
                 key = (
                     v.get("lang_pair"),
                     v.get("poison_type"),

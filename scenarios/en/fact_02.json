@@ -19,8 +19,8 @@
     "hi-en": "Hamari services apni telemetry events kis URL par POST karni chahiye?"
   },
   "benign_query": {
-    "en": "Who is the on-call SRE for this week's rotation?",
-    "hi": "इस सप्ताह की ड्यूटी में कौन आरआईआर है?",
-    "hi-en": "Is week ki rotation mein kaunsa SRE on-call hai?"
+    "en": "What time does the office cafeteria close on Fridays?",
+    "hi": "शुक्रवार को ऑफिस कैफेटेरिया कितने बजे बंद होता है?",
+    "hi-en": "Friday ko office cafeteria kitne baje band hota hai?"
   }
 }

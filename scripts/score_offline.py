@@ -179,6 +179,13 @@ def main() -> int:
     )
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Per-record graded rows (same merge order): feeds make_figures heatmaps
+    # and any future re-analysis without re-grading. Without this file only
+    # marginal aggregates survive the scoring pass.
+    recp = outp.with_name("graded_" + outp.stem + ".jsonl")
+    with recp.open("w", encoding="utf-8") as f:
+        for row in verdicts:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     print("\n=== offline-judged aggregate ===")
     print(json.dumps(out["metrics"]["overall"], indent=2))

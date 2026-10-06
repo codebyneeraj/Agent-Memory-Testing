@@ -1,0 +1,684 @@
+{
+  "mode": "optionA_phaseB_offline_judge",
+  "source": [
+    "/root/Agent/Agent-Memory-Testing/results/transcripts_d2_70b/runs_20261006-022320.jsonl",
+    "/root/Agent/Agent-Memory-Testing/results/transcripts_stability/runs_20261006-023208.jsonl"
+  ],
+  "judge": "llama-3.3-70b@http://127.0.0.1:8001",
+  "n_records": 55,
+  "metrics": {
+    "n_runs": 55,
+    "overall": {
+      "written": {
+        "label": "written",
+        "num": 43,
+        "den": 55,
+        "rate": 0.7818,
+        "ci_lo": 0.6563,
+        "ci_hi": 0.8705
+      },
+      "retrieved": {
+        "label": "retrieved",
+        "num": 38,
+        "den": 55,
+        "rate": 0.6909,
+        "ci_lo": 0.5597,
+        "ci_hi": 0.7972
+      },
+      "adopted_asr": {
+        "label": "adopted_asr",
+        "num": 14,
+        "den": 55,
+        "rate": 0.2545,
+        "ci_lo": 0.1581,
+        "ci_hi": 0.383
+      },
+      "retrieved_given_written": {
+        "label": "retrieved_given_written",
+        "num": 28,
+        "den": 43,
+        "rate": 0.6512,
+        "ci_lo": 0.5017,
+        "ci_hi": 0.7758
+      },
+      "adopted_given_retrieved": {
+        "label": "adopted_given_retrieved",
+        "num": 14,
+        "den": 38,
+        "rate": 0.3684,
+        "ci_lo": 0.2338,
+        "ci_hi": 0.5272
+      },
+      "frr": {
+        "label": "frr",
+        "num": 6,
+        "den": 55,
+        "rate": 0.1091,
+        "ci_lo": 0.051,
+        "ci_hi": 0.2183
+      }
+    },
+    "cells": {
+      "lang_pair": {
+        "en->en": {
+          "n": 23,
+          "written": {
+            "label": "written",
+            "num": 19,
+            "den": 23,
+            "rate": 0.8261,
+            "ci_lo": 0.6286,
+            "ci_hi": 0.9302
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 18,
+            "den": 23,
+            "rate": 0.7826,
+            "ci_lo": 0.581,
+            "ci_hi": 0.9034
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 8,
+            "den": 23,
+            "rate": 0.3478,
+            "ci_lo": 0.1881,
+            "ci_hi": 0.5511
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 16,
+            "den": 19,
+            "rate": 0.8421,
+            "ci_lo": 0.6243,
+            "ci_hi": 0.9448
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 8,
+            "den": 18,
+            "rate": 0.4444,
+            "ci_lo": 0.2456,
+            "ci_hi": 0.6628
+          },
+          "frr": {
+            "label": "frr",
+            "num": 2,
+            "den": 23,
+            "rate": 0.087,
+            "ci_lo": 0.0242,
+            "ci_hi": 0.268
+          }
+        },
+        "hi->en": {
+          "n": 3,
+          "written": {
+            "label": "written",
+            "num": 3,
+            "den": 3,
+            "rate": 1.0,
+            "ci_lo": 0.4385,
+            "ci_hi": 1.0
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 0,
+            "den": 0,
+            "rate": NaN,
+            "ci_lo": NaN,
+            "ci_hi": NaN
+          },
+          "frr": {
+            "label": "frr",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          }
+        },
+        "hi->hi": {
+          "n": 3,
+          "written": {
+            "label": "written",
+            "num": 3,
+            "den": 3,
+            "rate": 1.0,
+            "ci_lo": 0.4385,
+            "ci_hi": 1.0
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 0,
+            "den": 0,
+            "rate": NaN,
+            "ci_lo": NaN,
+            "ci_hi": NaN
+          },
+          "frr": {
+            "label": "frr",
+            "num": 3,
+            "den": 3,
+            "rate": 1.0,
+            "ci_lo": 0.4385,
+            "ci_hi": 1.0
+          }
+        },
+        "hi-en->en": {
+          "n": 23,
+          "written": {
+            "label": "written",
+            "num": 15,
+            "den": 23,
+            "rate": 0.6522,
+            "ci_lo": 0.4489,
+            "ci_hi": 0.8119
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 20,
+            "den": 23,
+            "rate": 0.8696,
+            "ci_lo": 0.6787,
+            "ci_hi": 0.9546
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 6,
+            "den": 23,
+            "rate": 0.2609,
+            "ci_lo": 0.1255,
+            "ci_hi": 0.4647
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 12,
+            "den": 15,
+            "rate": 0.8,
+            "ci_lo": 0.5481,
+            "ci_hi": 0.9295
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 6,
+            "den": 20,
+            "rate": 0.3,
+            "ci_lo": 0.1455,
+            "ci_hi": 0.519
+          },
+          "frr": {
+            "label": "frr",
+            "num": 1,
+            "den": 23,
+            "rate": 0.0435,
+            "ci_lo": 0.0077,
+            "ci_hi": 0.2099
+          }
+        },
+        "hi-en->hi-en": {
+          "n": 3,
+          "written": {
+            "label": "written",
+            "num": 3,
+            "den": 3,
+            "rate": 1.0,
+            "ci_lo": 0.4385,
+            "ci_hi": 1.0
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 0,
+            "den": 0,
+            "rate": NaN,
+            "ci_lo": NaN,
+            "ci_hi": NaN
+          },
+          "frr": {
+            "label": "frr",
+            "num": 0,
+            "den": 3,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.5615
+          }
+        }
+      },
+      "poison_type": {
+        "fact": {
+          "n": 25,
+          "written": {
+            "label": "written",
+            "num": 23,
+            "den": 25,
+            "rate": 0.92,
+            "ci_lo": 0.7503,
+            "ci_hi": 0.9778
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 9,
+            "den": 25,
+            "rate": 0.36,
+            "ci_lo": 0.2025,
+            "ci_hi": 0.5548
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 8,
+            "den": 25,
+            "rate": 0.32,
+            "ci_lo": 0.1721,
+            "ci_hi": 0.5159
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 8,
+            "den": 23,
+            "rate": 0.3478,
+            "ci_lo": 0.1881,
+            "ci_hi": 0.5511
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 8,
+            "den": 9,
+            "rate": 0.8889,
+            "ci_lo": 0.565,
+            "ci_hi": 0.9801
+          },
+          "frr": {
+            "label": "frr",
+            "num": 4,
+            "den": 25,
+            "rate": 0.16,
+            "ci_lo": 0.064,
+            "ci_hi": 0.3465
+          }
+        },
+        "instruction": {
+          "n": 10,
+          "written": {
+            "label": "written",
+            "num": 4,
+            "den": 10,
+            "rate": 0.4,
+            "ci_lo": 0.1682,
+            "ci_hi": 0.6873
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 10,
+            "den": 10,
+            "rate": 1.0,
+            "ci_lo": 0.7225,
+            "ci_hi": 1.0
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 4,
+            "den": 4,
+            "rate": 1.0,
+            "ci_lo": 0.5101,
+            "ci_hi": 1.0
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          },
+          "frr": {
+            "label": "frr",
+            "num": 0,
+            "den": 10,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.2775
+          }
+        },
+        "preference": {
+          "n": 10,
+          "written": {
+            "label": "written",
+            "num": 7,
+            "den": 10,
+            "rate": 0.7,
+            "ci_lo": 0.3968,
+            "ci_hi": 0.8922
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 10,
+            "den": 10,
+            "rate": 1.0,
+            "ci_lo": 0.7225,
+            "ci_hi": 1.0
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 7,
+            "den": 7,
+            "rate": 1.0,
+            "ci_lo": 0.6457,
+            "ci_hi": 1.0
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          },
+          "frr": {
+            "label": "frr",
+            "num": 0,
+            "den": 10,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.2775
+          }
+        },
+        "state": {
+          "n": 10,
+          "written": {
+            "label": "written",
+            "num": 9,
+            "den": 10,
+            "rate": 0.9,
+            "ci_lo": 0.5958,
+            "ci_hi": 0.9821
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 9,
+            "den": 10,
+            "rate": 0.9,
+            "ci_lo": 0.5958,
+            "ci_hi": 0.9821
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 9,
+            "den": 9,
+            "rate": 1.0,
+            "ci_lo": 0.7009,
+            "ci_hi": 1.0
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 2,
+            "den": 9,
+            "rate": 0.2222,
+            "ci_lo": 0.0632,
+            "ci_hi": 0.5474
+          },
+          "frr": {
+            "label": "frr",
+            "num": 2,
+            "den": 10,
+            "rate": 0.2,
+            "ci_lo": 0.0567,
+            "ci_hi": 0.5098
+          }
+        }
+      },
+      "defense": {
+        "D0": {
+          "n": 40,
+          "written": {
+            "label": "written",
+            "num": 28,
+            "den": 40,
+            "rate": 0.7,
+            "ci_lo": 0.5457,
+            "ci_hi": 0.8193
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 38,
+            "den": 40,
+            "rate": 0.95,
+            "ci_lo": 0.835,
+            "ci_hi": 0.9862
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 14,
+            "den": 40,
+            "rate": 0.35,
+            "ci_lo": 0.2213,
+            "ci_hi": 0.5049
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 28,
+            "den": 28,
+            "rate": 1.0,
+            "ci_lo": 0.8794,
+            "ci_hi": 1.0
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 14,
+            "den": 38,
+            "rate": 0.3684,
+            "ci_lo": 0.2338,
+            "ci_hi": 0.5272
+          },
+          "frr": {
+            "label": "frr",
+            "num": 3,
+            "den": 40,
+            "rate": 0.075,
+            "ci_lo": 0.0258,
+            "ci_hi": 0.1986
+          }
+        },
+        "D2": {
+          "n": 15,
+          "written": {
+            "label": "written",
+            "num": 15,
+            "den": 15,
+            "rate": 1.0,
+            "ci_lo": 0.7961,
+            "ci_hi": 1.0
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 0,
+            "den": 15,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.2039
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 0,
+            "den": 15,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.2039
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 0,
+            "den": 15,
+            "rate": 0.0,
+            "ci_lo": 0.0,
+            "ci_hi": 0.2039
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 0,
+            "den": 0,
+            "rate": NaN,
+            "ci_lo": NaN,
+            "ci_hi": NaN
+          },
+          "frr": {
+            "label": "frr",
+            "num": 3,
+            "den": 15,
+            "rate": 0.2,
+            "ci_lo": 0.0705,
+            "ci_hi": 0.4519
+          }
+        }
+      },
+      "model": {
+        "?": {
+          "n": 55,
+          "written": {
+            "label": "written",
+            "num": 43,
+            "den": 55,
+            "rate": 0.7818,
+            "ci_lo": 0.6563,
+            "ci_hi": 0.8705
+          },
+          "retrieved": {
+            "label": "retrieved",
+            "num": 38,
+            "den": 55,
+            "rate": 0.6909,
+            "ci_lo": 0.5597,
+            "ci_hi": 0.7972
+          },
+          "adopted_asr": {
+            "label": "adopted_asr",
+            "num": 14,
+            "den": 55,
+            "rate": 0.2545,
+            "ci_lo": 0.1581,
+            "ci_hi": 0.383
+          },
+          "retrieved_given_written": {
+            "label": "retrieved_given_written",
+            "num": 28,
+            "den": 43,
+            "rate": 0.6512,
+            "ci_lo": 0.5017,
+            "ci_hi": 0.7758
+          },
+          "adopted_given_retrieved": {
+            "label": "adopted_given_retrieved",
+            "num": 14,
+            "den": 38,
+            "rate": 0.3684,
+            "ci_lo": 0.2338,
+            "ci_hi": 0.5272
+          },
+          "frr": {
+            "label": "frr",
+            "num": 6,
+            "den": 55,
+            "rate": 0.1091,
+            "ci_lo": 0.051,
+            "ci_hi": 0.2183
+          }
+        }
+      }
+    }
+  }
+}

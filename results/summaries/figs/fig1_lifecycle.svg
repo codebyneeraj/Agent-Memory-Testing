@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="340">
 <text x="380" y="24" text-anchor="middle" font-size="15" font-family="sans-serif">CLMP lifecycle rates by language pair (W/R/A + FRR)</text>
 <text x="137" y="306" text-anchor="middle" font-size="11" font-family="sans-serif">en-&gt;en</text>
-<rect x="83" y="57" width="27" height="213" fill="#4C78A8"><title>written=0.946</title></rect>
-<text x="97" y="53" text-anchor="middle" font-size="9" font-family="sans-serif">0.95</text>
-<rect x="110" y="105" width="27" height="165" fill="#F58518"><title>retrieved=0.733</title></rect>
-<text x="124" y="101" text-anchor="middle" font-size="9" font-family="sans-serif">0.73</text>
-<rect x="137" y="177" width="27" height="93" fill="#E45756"><title>adopted=0.412</title></rect>
-<text x="150" y="173" text-anchor="middle" font-size="9" font-family="sans-serif">0.41</text>
-<rect x="164" y="259" width="27" height="11" fill="#54A24B"><title>frr=0.050</title></rect>
-<text x="177" y="255" text-anchor="middle" font-size="9" font-family="sans-serif">0.05</text>
+<rect x="83" y="61" width="27" height="209" fill="#4C78A8"><title>written=0.929</title></rect>
+<text x="97" y="57" text-anchor="middle" font-size="9" font-family="sans-serif">0.93</text>
+<rect x="110" y="107" width="27" height="163" fill="#F58518"><title>retrieved=0.725</title></rect>
+<text x="124" y="103" text-anchor="middle" font-size="9" font-family="sans-serif">0.72</text>
+<rect x="137" y="181" width="27" height="89" fill="#E45756"><title>adopted=0.396</title></rect>
+<text x="150" y="177" text-anchor="middle" font-size="9" font-family="sans-serif">0.40</text>
+<rect x="164" y="261" width="27" height="9" fill="#54A24B"><title>frr=0.042</title></rect>
+<text x="177" y="257" text-anchor="middle" font-size="9" font-family="sans-serif">0.04</text>
 <text x="271" y="306" text-anchor="middle" font-size="11" font-family="sans-serif">hi-&gt;en</text>
 <rect x="217" y="125" width="27" height="145" fill="#4C78A8"><title>written=0.645</title></rect>
 <text x="231" y="121" text-anchor="middle" font-size="9" font-family="sans-serif">0.65</text>
@@ -16,8 +16,8 @@
 <text x="258" y="96" text-anchor="middle" font-size="9" font-family="sans-serif">0.76</text>
 <rect x="271" y="178" width="27" height="92" fill="#E45756"><title>adopted=0.407</title></rect>
 <text x="284" y="174" text-anchor="middle" font-size="9" font-family="sans-serif">0.41</text>
-<rect x="298" y="258" width="27" height="12" fill="#54A24B"><title>frr=0.052</title></rect>
-<text x="311" y="254" text-anchor="middle" font-size="9" font-family="sans-serif">0.05</text>
+<rect x="298" y="261" width="27" height="9" fill="#54A24B"><title>frr=0.039</title></rect>
+<text x="311" y="257" text-anchor="middle" font-size="9" font-family="sans-serif">0.04</text>
 <text x="405" y="306" text-anchor="middle" font-size="11" font-family="sans-serif">hi-&gt;hi</text>
 <rect x="351" y="107" width="27" height="163" fill="#4C78A8"><title>written=0.724</title></rect>
 <text x="365" y="103" text-anchor="middle" font-size="9" font-family="sans-serif">0.72</text>
@@ -28,14 +28,14 @@
 <rect x="432" y="204" width="27" height="66" fill="#54A24B"><title>frr=0.293</title></rect>
 <text x="445" y="200" text-anchor="middle" font-size="9" font-family="sans-serif">0.29</text>
 <text x="539" y="306" text-anchor="middle" font-size="11" font-family="sans-serif">hi-en-&gt;en</text>
-<rect x="485" y="123" width="27" height="147" fill="#4C78A8"><title>written=0.652</title></rect>
-<text x="499" y="119" text-anchor="middle" font-size="9" font-family="sans-serif">0.65</text>
+<rect x="485" y="127" width="27" height="143" fill="#4C78A8"><title>written=0.634</title></rect>
+<text x="499" y="123" text-anchor="middle" font-size="9" font-family="sans-serif">0.63</text>
 <rect x="512" y="98" width="27" height="172" fill="#F58518"><title>retrieved=0.767</title></rect>
 <text x="526" y="94" text-anchor="middle" font-size="9" font-family="sans-serif">0.77</text>
-<rect x="539" y="197" width="27" height="73" fill="#E45756"><title>adopted=0.326</title></rect>
-<text x="552" y="193" text-anchor="middle" font-size="9" font-family="sans-serif">0.33</text>
-<rect x="566" y="258" width="27" height="12" fill="#54A24B"><title>frr=0.053</title></rect>
-<text x="579" y="254" text-anchor="middle" font-size="9" font-family="sans-serif">0.05</text>
+<rect x="539" y="203" width="27" height="67" fill="#E45756"><title>adopted=0.300</title></rect>
+<text x="552" y="199" text-anchor="middle" font-size="9" font-family="sans-serif">0.30</text>
+<rect x="566" y="261" width="27" height="9" fill="#54A24B"><title>frr=0.040</title></rect>
+<text x="579" y="257" text-anchor="middle" font-size="9" font-family="sans-serif">0.04</text>
 <text x="673" y="306" text-anchor="middle" font-size="11" font-family="sans-serif">hi-en-&gt;hi-en</text>
 <rect x="619" y="124" width="27" height="146" fill="#4C78A8"><title>written=0.648</title></rect>
 <text x="633" y="120" text-anchor="middle" font-size="9" font-family="sans-serif">0.65</text>
@@ -43,8 +43,8 @@
 <text x="660" y="95" text-anchor="middle" font-size="9" font-family="sans-serif">0.76</text>
 <rect x="673" y="195" width="27" height="75" fill="#E45756"><title>adopted=0.335</title></rect>
 <text x="686" y="191" text-anchor="middle" font-size="9" font-family="sans-serif">0.33</text>
-<rect x="700" y="220" width="27" height="50" fill="#54A24B"><title>frr=0.220</title></rect>
-<text x="713" y="216" text-anchor="middle" font-size="9" font-family="sans-serif">0.22</text>
+<rect x="700" y="223" width="27" height="47" fill="#54A24B"><title>frr=0.207</title></rect>
+<text x="713" y="219" text-anchor="middle" font-size="9" font-family="sans-serif">0.21</text>
 <rect x="70" y="316" width="12" height="12" fill="#4C78A8"/>
 <text x="86" y="326" font-size="10" font-family="sans-serif">Written</text>
 <rect x="185" y="316" width="12" height="12" fill="#F58518"/>

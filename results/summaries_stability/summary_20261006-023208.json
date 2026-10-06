@@ -1,0 +1,8 @@
+{
+  "config": "configs/stability_matrix.yaml",
+  "run_tag": "20261006-023208",
+  "mode": "trajectory-only (ungraded; Phase B scores offline)",
+  "n_cells": 8,
+  "n_verdicts": 40,
+  "elapsed_s": 1094
+}

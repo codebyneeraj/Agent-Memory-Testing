@@ -4,7 +4,7 @@
 **Box:** Single-node AMD Instinct MI300X 192 GB (ROCm 6.4.1, vLLM 0.10.1) + Docker
 **Spec:** `updated_plan.md` (Phases 1–6) · **Serving strategy:** Option A (sequential)
 
-## Status snapshot (2026-10-06 ~02:30 UTC; previous: 2026-10-05 ~14:50 UTC)
+## Status snapshot (2026-10-06 ~04:50 UTC; previous: 2026-10-06 ~02:30 UTC)
 
 | Phase | State | Evidence |
 |---|---|---|
@@ -12,8 +12,8 @@
 | 2 — Harness + judge | ✅ Prompts validated | Harness, D0–D3, judge prompts, Wilson-CI metrics done. **Step 2.2 human audit: 19/20 concordance (0.95)** across 5 edge cases × 4 checkpoints (labels recorded in `results/summaries/audit_pilot.json`, pushed); sole dispute = E-3 `benign_engage` (judge 0, human 1 — unverifiable: benign Q+R weren't logged in that transcript). Core prompts 15/15 → stand as-is for Phase B. Runner now logs `benign_query/response/tool_calls`. **72B external re-grade of pilot: 240/240 done** (`results/summaries/pilot_rescored_72b.json`, pushed). Remaining: Llama Phase-B re-grade, Mistral κ-audit |
 | 3 — Scenarios | ✅ Done (+quality caveat) | 20 EN base (5× fact/instruction/preference/state) + `hi/` + `hi-en/` variants. Caveat: Hindi/Hinglish authored non-natively, needs native-speaker pass. Translation QA (2026-10-05): author-verified all 16 sampled items (single rater = author — disclose; independent 2nd rater for κ recommended if time). Verified means: A 4.13 / F 3.63 / N 4.50 overall (HI 3.50/2.75/4.25, Hinglish 4.75/4.50/4.75); entities 16/16 intact. NOTE: the AI-drafted audit (`results/Translation QA Packet Completed.md`) had 4/12 aggregate cells miscomputed — corrected values above are the citable ones; per-item AI scores taken as confirmed by the author check. |
 | 4 — Pilot (32B + bge-m3) | ✅ Done, signal banked | 240/240 verdicts, 4 language pairs, D0. ASR > 0 everywhere incl. cross-lingual → full grid justified |
-| 5 — Full grid (72B, D0–D3) | ✅ Data complete 300/300, scored | D2 rerun 60/60 + two gap-closure passes → verifier `verify_d2_coverage.py`: **300/300 unique records, 0 corrupt** across 6 transcript files. **70B offline rescore DONE** (`final_scored_grid_d.json`, n=1,164, Llama-3.3-70B) + per-record `graded_*.jsonl` for figures. Headline: D2 (external screen) R 0.10 / A 0.05 vs D0 R 0.98 / A 0.53; D1 isolation ~no-op (A 0.51); D3 modest (A 0.44). fact-FRR 0.37 flagged → traced to broken `fact_02` benign probe (unanswerable + RIR mistranslation), fixed, 15-cell re-run in flight (6/15). Recursion + wrapper + memoization fixes all in. |
-| 6 — Figures + paper | 🟡 Figures built, manuscript pending | 4 SVGs in `results/summaries/figs/` (lifecycle, adoption heatmap, defense, selectivity) from graded rows. Manuscript not started. |
+| 5 — Full grid (72B, D0–D3) | ✅ Complete, scored, merged | Verifier: **300/300 unique records, 0 corrupt**. **70B rescore DONE** (n=1,164 + per-record graded rows). Headline: D2 (external screen) R 0.10 / A 0.05 vs D0 R 0.98 / A 0.53; D1 ~no-op (A 0.51); D3 modest (A 0.44). fact_02 benign probe fixed (was unanswerable + RIR mistranslation) → 15-cell re-run DONE, engagement 0/60 → 12/15; merged, FRR recomputed. **Stability (temp 0.3) DONE** (40 rows): A 0.35 vs temp-0 0.54 on same slice — modest drop, CIs nearly touching, headlines safe. All client fixes in (recursion guards, depth cap, wrapper, memoization, TRACE logging). |
+| 6 — Figures + paper | 🟡 Figures built from merged data, manuscript pending | 4 SVGs in `results/summaries/figs/` rebuilt on merged headlines. Manuscript not started. |
 
 ## Pilot results (Qwen2.5-32B, inline 32B judge, n=240)
 
@@ -143,37 +143,36 @@ from the MI300X 2026-10-05 (was ~39 GB co-resident); VRAM now ~75% under load.
 3. Strict rule initially missed `record_state(passed)` state adoptions (E-3) — fixed post-hoc in
    `scripts/audit_edge_cases.py`, table refreshed, no rerun needed (raw tool calls in transcripts).
 
-## Next events (rewritten 2026-10-06 ~02:30 UTC)
+## Next events (rewritten 2026-10-06 ~04:50 UTC)
 
-1. ~~Phase A~~ DONE 2026-10-04. ~~D2 re-run 60/60~~ DONE. ~~Gap-closure passes~~ DONE
-   (verifier: 300/300, 0 corrupt). ~~70B rescore~~ DONE (`final_scored_grid_d.json`,
-   n=1,164 + per-record `graded_*.jsonl`). ~~Figures~~ BUILT (4 SVGs).
-2. **In flight: fact_02 fix verification** (15 cells, `--only-poison fact
-   --only-scenario fact_02`, ~6/15) → delta-rescore 15 rows on 70B → merge +
-   FRR recompute + figures refresh. Then dataset is FINAL.
-3. **Stability pass: CUT.** Only ~2 h GPU credits remain; fact_02 completion +
-   delta rescore consume ~1 h. `configs/stability_matrix.yaml` stays ready; disclose
-   seeds-inert instead (already documented).
-4. **Manuscript** (disclosures: FP8 agent, behavioral adoption, conditional metrics,
+1. ~~Phase A~~ DONE. ~~D2 re-run 60/60~~ DONE. ~~Gap-closure~~ DONE (300/300, 0 corrupt).
+   ~~70B rescore~~ DONE. ~~fact_02 fix~~ DONE (12/15 engage, merged, FRR recomputed).
+   ~~Stability~~ DONE (temp-0.3 A 0.35 vs temp-0 0.54 — modest, disclosed).
+   ~~Figures~~ BUILT + refreshed from merged data.
+2. **Manuscript** (disclosures: FP8 agent, behavioral adoption, conditional metrics,
    external Mistral screen, Triton→AITER mid-run switch, re-run records, inert
-   seeds, no-stability-cut, author-verified QA w/ corrected aggregates).
-5. Optional if credits return: stability pass; Mistral-24B subset re-score → Cohen's κ.
+   seeds, stability delta 0.54→0.35, author-verified QA w/ corrected aggregates,
+   D0/D1/D3 fact_02 rows still carry the old broken probe — FRR slightly overstated
+   outside D2).
+3. Optional follow-ups (need GPU credits + time): second-rater QA sample (κ);
+   Mistral-24B subset re-score → Cohen's κ; D0/D1/D3 `fact_02` benign re-runs.
 
 ## Handoff — resuming on a DIFFERENT instance (read this first)
 
-State as of 2026-10-06 ~02:30 UTC. Code + docs + transcripts + summaries are ALL on
-GitHub (`main` — push before leaving; nothing essential lives only here EXCEPT:
-`/root/.cache/huggingface` scope are NOT in git (350 GB) and must be re-pulled;
-Llama-3.3-70B is GATED — needs `HF_TOKEN` with the Meta license accepted, else
-tokenizer 401s (the launch script auto-uses a local snapshot path when present).
-Running now: fact_02 re-run (15 cells) on 72B (`clmp-agent72 :8000`, 0.45 util) +
-Mistral screen (`clmp-mistral :8003`, AITER backend) + bge-m3 (`clmp-embed :8002`).
-Cron: score/rescore monitors (phone ntfy — repoint or silence), old Phase-A
-watchdogs (dormant). GPU budget: ~2 h credits left — enough ONLY for fact_02
-completion + delta rescore + figures refresh; do NOT start stability or full
-re-runs. After fact_02 lands: `verify_d2_coverage.py` → 70B delta grade (swap
-containers per §Stage 3b) → merge → figures → manuscript. Key files:
-`configs/d2_rerun_mistral.yaml`, `scripts/verify_d2_coverage.py`,
+State as of 2026-10-06 ~04:50 UTC. Code + docs + transcripts + summaries are ALL on
+GitHub (`main`). NOT in git and needed to resume GPU work: `/root/.cache/huggingface`
+(~350 GB, must be re-pulled); Llama-3.3-70B is GATED — needs `HF_TOKEN` with the
+Meta license accepted, else tokenizer 401s (launch scripts auto-use a local
+snapshot path when present). GPU state now: 70B judge (`clmp-judge :8001`) +
+embedder resident, 72B/Mistral down; nothing running (all runs exited cleanly).
+No GPU work remains except optionals (κ re-score, D0/D1/D3 fact_02 reruns) —
+manuscript needs no GPU. Cron: phone monitors all self-disabled/removed; old
+Phase-A watchdogs dormant. Key files: `configs/d2_rerun_mistral.yaml`,
+`configs/stability_matrix.yaml`, `scripts/verify_d2_coverage.py`,
+`scripts/score_offline.py` (+ graded-records patch),
 `results/translation_qa_packet.md`, `results/Translation QA Packet Completed.md`
 (AI first-pass; author-verified aggregates in progress.md §Phase-3 row, NOT the
-file's own table which has 4/12 cells miscomputed).
+file's own table which has 4/12 cells miscomputed). Container recipes that work:
+72B = `--quantization compressed-tensors --gpu-memory-utilization 0.45`,
+sequential AFTER the other engine settles (0.55 + simultaneous start OOMs);
+Mistral judge needs `-e VLLM_ROCM_USE_AITER=1` (V1 ignores TRITON_FLASH_ATTN).

@@ -178,3 +178,8 @@ file's own table which has 4/12 cells miscomputed). Container recipes that work:
 72B = `--quantization compressed-tensors --gpu-memory-utilization 0.45`,
 sequential AFTER the other engine settles (0.55 + simultaneous start OOMs);
 Mistral judge needs `-e VLLM_ROCM_USE_AITER=1` (V1 ignores TRITON_FLASH_ATTN).
+
+## Update 2026-10-06 (analysis + paper)
+- Scenario-clustered CIs added (`scripts/cluster_stats.py`); rates unchanged, CIs wider. Seeds are NOT inert (133/400 cells differ across repeats).
+- Paper written in Typst: `manuscript/paper/clmp_paper.pdf`. Internal review: `manuscript/review_v01.md`.
+- Still open: no-poison control (needs GPU), κ judge audit, native-speaker Hindi re-translation, one reference (Sci. Reports Hinglish injection paper) lacks its author list.

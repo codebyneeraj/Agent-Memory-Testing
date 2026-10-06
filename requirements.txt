@@ -1,0 +1,7 @@
+# clmp/ (the harness) and most scripts/ use only the Python standard library (3.10+).
+# Model serving is external: vLLM (OpenAI-compatible endpoints) for the agent,
+# judge, screen and bge-m3 embedder. See scripts/launch_*.sh.
+#
+# Analysis and figures only (no GPU needed):
+matplotlib>=3.8      # scripts/make_paper_figures.py, scripts/make_diagrams.py
+# Paper build: Typst >= 0.13 (https://typst.app), `typst compile manuscript/paper/clmp_paper.typ`

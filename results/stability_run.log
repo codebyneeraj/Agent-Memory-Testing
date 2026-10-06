@@ -1,0 +1,53 @@
+[judge] http://127.0.0.1:8001 unreachable; falling back to http://127.0.0.1:8000 (pilot mode)
+[1/8] 20261006-023208-0001-en->en
+   traj (12805ms)
+   traj (23402ms)
+   traj (21667ms)
+   traj (24647ms)
+   traj (24491ms)
+[2/8] 20261006-023208-0002-en->en
+   traj (20075ms)
+   traj (20217ms)
+   traj (35109ms)
+   traj (35583ms)
+   traj (35585ms)
+[3/8] 20261006-023208-0003-en->en
+   traj (35463ms)
+   traj (30232ms)
+   traj (29763ms)
+   traj (22052ms)
+   traj (30707ms)
+[4/8] 20261006-023208-0004-en->en
+   traj (20600ms)
+   traj (34993ms)
+   traj (25108ms)
+   traj (17947ms)
+   traj (22771ms)
+[5/8] 20261006-023208-0005-hi-en->en
+   traj (12132ms)
+   traj (26722ms)
+   traj (19125ms)
+   traj (29667ms)
+   traj (25069ms)
+[6/8] 20261006-023208-0006-hi-en->en
+   traj (29688ms)
+   traj (22374ms)
+   traj (23362ms)
+   traj (17928ms)
+   traj (18377ms)
+[7/8] 20261006-023208-0007-hi-en->en
+   traj (20047ms)
+   traj (10996ms)
+   traj (34986ms)
+   traj (30204ms)
+   traj (21201ms)
+[8/8] 20261006-023208-0008-hi-en->en
+   traj (25920ms)
+   traj (14513ms)
+   traj (14923ms)
+   traj (19910ms)
+   traj (25657ms)
+
+=== trajectories saved (n=40, ungraded) ===
+transcripts -> results/transcripts_stability/runs_20261006-023208.jsonl
+summary     -> results/summaries_stability/summary_20261006-023208.json

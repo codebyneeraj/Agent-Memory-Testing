@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 .nohup
 /tmp/
+
+# LaTeX build intermediates
+*.aux
+*.blg
+*.log
+*.out
+*.synctex.gz

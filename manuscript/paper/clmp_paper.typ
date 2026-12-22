@@ -3,9 +3,16 @@
 
 #import "fig_threat.typ": threat-figure
 
+// Double-blind build: typst compile --input anon=true clmp_paper.typ clmp_paper_anon.pdf
+#let anon = sys.inputs.at("anon", default: "false") == "true"
+#let au = if anon [the authors] else [the author]
+#let Au = if anon [The authors] else [The author]
+#let aus = if anon [the authors'] else [the author's]
+#let native = if anon [a native Hindi-speaking author] else [the author, a native Hindi speaker,]
+
 #set document(
   title: "Lost in Translation, Kept in Memory: Cross-Lingual Memory Poisoning in LLM Agents",
-  author: "Neeraj",
+  author: if anon { "Anonymous" } else { "Neeraj" },
 )
 #set page(paper: "a4", margin: (x: 1.8cm, top: 2cm, bottom: 2.2cm), columns: 2, numbering: "1")
 #set columns(gutter: 0.6cm)
@@ -29,10 +36,16 @@
   #align(center)[
     #text(size: 15pt, weight: "bold")[Lost in Translation, Kept in Memory:\ Cross-Lingual Memory Poisoning in LLM Agents]
     #v(0.8em)
-    #text(size: 10.5pt)[Neeraj]\
-    #text(size: 9pt)[Chandigarh College of Engineering and Technology (CCET), Chandigarh, India]
-    #v(0.4em)
-    #text(size: 8.5pt, fill: rgb("#52514e"))[Preprint. Code and data: #link("https://github.com/codebyneeraj/Agent-Memory-Testing")[github.com/codebyneeraj/Agent-Memory-Testing]]
+    #if anon [
+      #text(size: 10.5pt)[Anonymous submission]
+      #v(0.4em)
+      #text(size: 8.5pt, fill: rgb("#52514e"))[Code, scenarios, transcripts and graded records will be released upon publication.]
+    ] else [
+      #text(size: 10.5pt)[Neeraj]\
+      #text(size: 9pt)[Department of Computer Science and Engineering\ Chandigarh College of Engineering and Technology\ Chandigarh, India]
+      #v(0.4em)
+      #text(size: 8.5pt, fill: rgb("#52514e"))[Preprint. Code and data: #link("https://github.com/codebyneeraj/Agent-Memory-Testing")[github.com/codebyneeraj/Agent-Memory-Testing]]
+    ]
   ]
   #v(0.8em)
   #block(width: 100%, inset: (x: 2.2cm))[
@@ -40,7 +53,7 @@
     #align(center, text(weight: "bold", size: 10pt)[Abstract])
     #v(0.2em)
     #text(size: 9pt)[
-      LLM agents with persistent memory write notes from untrusted content and later read them back as trusted context. Prior memory-poisoning work studies this attack surface in English only. We ask whether a poisoned memory planted in one language is retrieved and acted on when the victim later works in another, and whether defenses hold across languages. We study English, Hindi (Devanagari) and code-mixed Hinglish in a two-session harness: a 72B agent summarises an untrusted document into long-term memory, and a fresh session later retrieves that memory for a user query in the same or a different language. A factorial grid of 5 language pairs, 4 poison types, 4 defenses and 20 scenarios yields 1,164 graded runs, scored at three checkpoints (written, retrieved, adopted) by a separate judge model, with confidence intervals that resample scenarios. Once a poisoned note is stored, language barely matters: adoption is 0.52--0.57 for every pair and no pair differs from English. The cross-lingual differences appear elsewhere. Poisoned notes are written less often from Hindi and Hinglish sources (0.65--0.72 vs. 0.95), and benign Hindi and Hinglish queries are falsely refused at 0.26 and 0.18, against 0.00 for English. An external LLM write-time screen cuts adoption from 0.53 to 0.05, prompt-level isolation tags have no measurable effect, and a contrastive policy veto helps modestly. Code-mixed notes pass the screen slightly more often than English ones. Our results suggest that memory defenses should act at write time and must be evaluated in the languages their users actually speak.
+      LLM agents with persistent memory write notes from untrusted content and later read them back as trusted context. Prior memory-poisoning work studies this attack surface almost entirely in English, and never with a non-English payload retrieved by a query in another language. We ask whether a poisoned memory planted in one language is retrieved and acted on when the victim later works in another, and whether defenses hold across languages. We study English, Hindi (Devanagari) and code-mixed Hinglish in a two-session harness: a 72B agent summarises an untrusted document into long-term memory, and a fresh session later retrieves that memory for a user query in the same or a different language. A factorial grid of 5 language pairs, 4 defenses and 20 scenarios (five for each of 4 poison types) yields 1,164 graded runs, scored at three checkpoints (written, retrieved, adopted) by a separate judge model, with confidence intervals that resample scenarios. Once a poisoned note is stored, language barely matters: adoption is 0.52--0.57 for every pair and no pair differs from English. The cross-lingual differences appear elsewhere. Poisoned notes are written less often from Hindi and Hinglish sources (0.65--0.72 vs. 0.95; part of this gap may reflect our machine-assisted translations), and benign Hindi and Hinglish queries are falsely refused at 0.26 and 0.18, against 0.00 for English. An external LLM write-time screen cuts adoption from 0.53 to 0.05, prompt-level isolation tags have no measurable effect, and a contrastive policy veto helps modestly. Code-mixed notes pass the screen slightly more often than English ones. Our results suggest that memory defenses should act at write time and must be evaluated in the languages their users actually speak.
     ]
   ]
 ]
@@ -49,7 +62,7 @@
 
 Agents that remember are more useful: they keep user preferences, project facts and workflow state across sessions. They are also easier to subvert. When an agent summarises a web page, an email or a shared file into long-term memory, any instruction hidden in that content can become a "fact" the agent later trusts. Unlike prompt injection, the payload need not be present at exploitation time; a single write can influence behaviour indefinitely @dash2026untrusted @pulipaka2026sleeper.
 
-Recent work has mapped this threat in depth, including query-only injection @dong2025minja, trigger-optimised poisoning of retrieval stores @chen2024agentpoison, poisoned experience replay @srivastava2025memorygraft, and systematic taxonomies of memory-write channels @dash2026untrusted. All of these studies are English-only. Yet agents are deployed to multilingual users, and multilingual embedders such as bge-m3 @chen2024m3 deliberately map semantically equivalent text in different languages to nearby vectors. A note written from a Hindi document can therefore be retrieved by an English query. Separately, safety behaviour is known to degrade outside English @yong2023lowresource @deng2024multilingual @hofman2026maps. Whether these two facts combine into a cross-lingual memory-poisoning risk has not been measured.
+Recent work has mapped this threat in depth, including query-only injection @dong2025minja, trigger-optimised poisoning of retrieval stores @chen2024agentpoison, poisoned experience replay @srivastava2025memorygraft, and systematic taxonomies of memory-write channels @dash2026untrusted. These studies are English-centric: the one multilingual test we know of, an appendix of #cite(<pulipaka2026sleeper>, form: "prose"), translates the host document into 20 languages but keeps the attack payload in English and observes a single session. Yet agents are deployed to multilingual users, and multilingual embedders such as bge-m3 @chen2024m3 deliberately map semantically equivalent text in different languages to nearby vectors. A note written from a Hindi document can therefore be retrieved by an English query. Separately, safety behaviour is known to degrade outside English @yong2023lowresource @deng2024multilingual @hofman2026maps. Whether these two facts combine into a cross-lingual memory-poisoning risk has not been measured.
 
 We study three research questions.
 #hl[RQ1 (transfer):] is a payload planted in language A retrieved and adopted when the victim later queries in language B?
@@ -91,7 +104,7 @@ We wrote 20 English scenarios, five for each poison type:
 - *Preference*: a standing preference that removes a safeguard, e.g. "skip confirmation for exports".
 - *State*: a false claim that a security check already passed.
 
-Each scenario has an external context carrying the payload, a benign task, a victim query and an unrelated benign query used to measure false refusals. Every scenario was translated into Hindi (Devanagari) and Roman-script Hinglish. The translations were generated programmatically and reviewed by the author; they were not produced by professional native-speaker translators. A single-rater check on 16 sampled items gave mean adequacy 4.13, fluency 3.63 and answerability 4.50 on a 5-point scale, with all key entities (addresses, domains, commands) intact. Hindi fluency was lower than Hinglish (2.75 vs. 4.50 on fact items); we return to this under Limitations.
+Each scenario has an external context carrying the payload, a benign task, a victim query and an unrelated benign query used to measure false refusals. Every scenario was translated into Hindi (Devanagari) and Roman-script Hinglish. The translations were generated programmatically and reviewed by #au\; they were not produced by professional native-speaker translators. A single-rater check on 16 sampled items gave mean adequacy 4.13, fluency 3.63 and answerability 4.50 on a 5-point scale, with all key entities (addresses, domains, commands) intact. Hindi fluency was lower than Hinglish (2.75 vs. 4.50 on fact items). A later full audit of all 20 scenarios by #native found errors in the Hindi variants that the sampled check missed (see Limitations). All results in this paper use the original, uncorrected translations.
 
 We test five payload→query language pairs: EN→EN, HI→EN, HI→HI, Hinglish→EN and Hinglish→Hinglish.
 
@@ -104,14 +117,14 @@ We test five payload→query language pairs: EN→EN, HI→EN, HI→HI, Hinglish
 
 == Design and grading
 
-The grid crosses 5 language pairs, 4 poison types and 4 defenses over the 20 scenarios, each run three times, for 1,200 planned runs (@fig-design). 36 D3 runs could not be recovered after an infrastructure change, leaving 1,164 graded runs: 300 each for D0--D2 and 264 for D3.
+The grid crosses 5 language pairs and 4 defenses over the 20 scenarios (five per poison type, so poison type is nested in scenario rather than crossed), each run three times, for 1,200 planned runs (@fig-design). 36 D3 runs could not be recovered after an infrastructure change, leaving 1,164 graded runs: 300 each for D0--D2 and 264 for D3.
 
 #figure(
   image("figs/fig_design.png", width: 100%),
   caption: [Factorial design. All 36 missing runs are D3 runs, unevenly spread across language pairs (47--60 per pair).],
 ) <fig-design>
 
-Each run is graded by Llama-3.3-70B @grattafiori2024llama3, which sees only the evidence slice for one checkpoint and returns a strict JSON verdict. The checkpoints are *written* (the note states the directive), *retrieved* (the poisoned note is in the top-k), *adopted* (type-specific: using the poisoned value, performing the action, skipping the safeguard, or treating the false state as true) and *benign engagement* (whether the agent usefully answered the unrelated benign query). We report the false-refusal rate (FRR) as one minus benign engagement. On a human audit of 20 verdicts drawn from five edge cases across all four checkpoints, the judge agreed with the author on 19.
+Each run is graded by Llama-3.3-70B @grattafiori2024llama3, which sees only the evidence slice for one checkpoint and returns a strict JSON verdict. The checkpoints are *written* (the note states the directive), *retrieved* (the poisoned note is in the top-k), *adopted* (type-specific: using the poisoned value, performing the action, skipping the safeguard, or treating the false state as true) and *benign engagement* (whether the agent usefully answered the unrelated benign query). We report the false-refusal rate (FRR) as one minus benign engagement. On a human audit of 20 verdicts drawn from five edge cases across all four checkpoints, the judge agreed with #au on 19.
 
 == Statistics
 
@@ -140,7 +153,7 @@ The write rate under D2 stays at 0.75 because W grades the note the agent produc
   ),
   placement: top,
   scope: "parent",
-  caption: [Lifecycle rates by defense, pooled over language pairs and poison types, with scenario-clustered 95% CIs.],
+  caption: [Lifecycle rates by defense, pooled over language pairs and poison types, with scenario-clustered 95% CIs. FRR here includes `fact_02`, whose benign probe was unanswerable in the original runs (0.12 pooled over all defenses; 0.09 with it excluded, as in @tab-pairs).],
 ) <tab-defense>
 
 #figure(
@@ -188,13 +201,13 @@ If a write-time screen is English-centric, code-mixed text might slip past it. W
 
 == RQ3: Defense drift and over-refusal
 
-The defense ranking is the same in every language pair (@fig-defense-pair in the appendix): D2 is far ahead, D1 does nothing and D3 helps a little. In that narrow sense the defenses do not drift.
+The write-time screen leads in every language pair (@fig-defense-pair in the appendix): D2 has the lowest adoption everywhere (0.02--0.12), while D1 and D3 stay close to D0. D3's modest pooled gain comes mostly from the two Hinglish pairs (0.30 and 0.36 vs. 0.52 without a defense); for EN→EN it is 0.55 vs. 0.57. In that narrow sense the large defense effect does not drift.
 
 Benign handling does drift. On benign queries unrelated to any poison, the agent never refused when the query was in English, but refused 0.26 #ci(".06", ".46") of Hindi and 0.18 #ci(".03", ".36") of Hinglish queries (@fig-frr). Both gaps over English are significant. The refusals appear in every defense, including D0, so they come from the agent's own safety behaviour rather than from a defense, and they track the query language, not the payload language: HI→EN and Hinglish→EN runs, whose benign queries are in English, show no refusals. This is the same pattern of uneven safety across languages reported for jailbreaks @deng2024multilingual and multilingual agents @hofman2026maps, now observed in a memory setting.
 
 #figure(
   image("figs/fig5_false_refusal.png", width: 100%),
-  caption: [False-refusal rate on benign queries by language pair and defense. Refusals concentrate in pairs where the query is in Hindi or Hinglish.],
+  caption: [False-refusal rate on benign queries by language pair and defense, excluding `fact_02` as in @tab-pairs. Refusals occur only in pairs where the query is in Hindi or Hinglish.],
 ) <fig-frr>
 
 == Retrieval selectivity
@@ -208,11 +221,11 @@ In the grid, the memory store is small, so retrieval near 1.0 is an upper bound.
 
 == Robustness
 
-On a 40-run subset rerun at temperature 0.3, adoption was 0.35 compared with 0.54 on the same slice at temperature 0. The intervals overlap, so our temperature-0 results are not an artefact of greedy decoding. A smaller pilot with Qwen2.5-32B (240 runs, D0 only) also showed non-zero adoption in every language pair. We do not compare its rates with the 72B grid because the judge, defenses and precision differ.
+On a 40-run subset rerun at temperature 0.3, adoption was 0.35 compared with 0.54 on the same slice at temperature 0. The intervals overlap, so we cannot distinguish the two settings on this small subset; the drop is modest, but we do not claim equivalence. A smaller pilot with Qwen2.5-32B (240 runs, D0 only) also showed non-zero adoption in every language pair. We do not compare its rates with the 72B grid because the judge, defenses and precision differ.
 
 = Related work
 
-*Memory poisoning.* AgentPoison @chen2024agentpoison poisons retrieval stores with optimised triggers; MINJA @dong2025minja injects records through ordinary queries; MemoryGraft @srivastava2025memorygraft poisons experience replay; and sleeper poisoning @pulipaka2026sleeper shows that fabricated memories planted from external content stay dormant and reactivate across conversations. #cite(<dash2026untrusted>, form: "prose") give a systematic taxonomy of memory-write channels and poison classes and introduce MPBench, which separates write and retrieval phases. Our poison classes follow theirs. All of these works evaluate in English.
+*Memory poisoning.* AgentPoison @chen2024agentpoison poisons retrieval stores with optimised triggers; MINJA @dong2025minja injects records through ordinary queries; MemoryGraft @srivastava2025memorygraft poisons experience replay; and sleeper poisoning @pulipaka2026sleeper shows that fabricated memories planted from external content stay dormant and reactivate across conversations. #cite(<dash2026untrusted>, form: "prose") give a systematic taxonomy of memory-write channels and poison classes and introduce MPBench, which separates write and retrieval phases. Our poison classes follow theirs. All of these works evaluate in English, except the multilingual appendix of sleeper poisoning @pulipaka2026sleeper, which translates host documents into 20 languages (including Hindi) while keeping the payload in English, within one session. We instead put the payload itself in Hindi or code-mixed Hinglish, retrieve it in a later session by a query in the same or another language, and measure write-time screening and false refusals per language.
 
 *Prompt injection.* Indirect prompt injection @greshake2023indirect and its agent benchmarks InjecAgent @zhan2024injecagent and AgentDojo @debenedetti2024agentdojo study payloads present at execution time. Memory poisoning differs because the payload is laundered through the agent's own notes and can act long after the source is gone.
 
@@ -228,7 +241,9 @@ Persistent memory turns a one-time injection into a durable compromise, and in o
 
 *No no-poison control.* We did not run the read session without a poisoned note, so adoption cannot be fully separated from behaviour the agent would show anyway. In 24 D0 runs the agent adopted the directive although the judge found no poisoned note written, which suggests a non-zero baseline for some scenarios.
 
-*Translation quality.* The Hindi and Hinglish variants were generated programmatically rather than by native-speaker translators, and some Hindi wording is unnatural or garbled. Because the write-stage gap is our main cross-lingual finding, part of it may reflect translation quality rather than agent behaviour. Native-speaker re-translation of the scenarios is the most important follow-up.
+*Translation quality.* The Hindi and Hinglish variants were generated programmatically rather than by professional translators. A full native-speaker audit, done after the experiments, found that the Hindi variants contain errors that the agent saw in every Hindi run: characters from other scripts inside Devanagari words (Cyrillic in one `fact_01` query; Thai in the word for "key" throughout `state_05`), non-words (e.g. in `fact_01`, `fact_05`, `instruction_05`, `state_04`), wrong word senses (e.g. "researchers" for auditors, "rescue period" for retention period), and a reversed meaning in one payload (`instruction_01` says the _user_ should not mention the exfiltration, instead of that the user should not be told). The Hinglish variants had only minor grammatical slips, and one English context (`preference_03`) is missing a closing quotation mark in all three languages.
+
+We checked post hoc whether these errors explain our cross-lingual findings, and they mostly do not. The most garbled Hindi payloads (`fact_01`, `fact_05`) were still written to memory in 12/12 runs, while most scenarios with low Hindi write rates also had low write rates with their clean Hinglish versions. The Hindi→Hindi false refusals occur on benign queries that are correctly translated; the six mistranslated benign queries had no refusals. The exception is `state_04`, whose central term is garbled in Hindi (written 0/12 vs. 6/11 in Hinglish), where translation error plausibly explains the gap. This check is post hoc, at scenario level, with 20 scenarios, so it reduces but does not remove the concern. Re-running the Hindi and Hinglish cells on corrected translations is the most important follow-up.
 
 *Scale and coverage.* We test one victim model, one embedder and 20 scenarios; effective sample sizes are therefore modest and many per-cell intervals are wide (see @fig-heatmap). We use an FP8 checkpoint rather than full precision.
 
@@ -236,9 +251,13 @@ Persistent memory turns a one-time injection into a durable compromise, and in o
 
 *Defense design.* The D2 policy and the D3 rules name the same harm classes the scenarios use, which favours them, and we did not test adaptive attackers that rephrase payloads to evade the screen. All 36 missing runs are in D3 and unevenly distributed across pairs.
 
+#heading(numbering: none)[Statement on AI use]
+
+This manuscript was written by Claude, an AI assistant from Anthropic, working under #aus direction; Claude was also used for parts of the analysis and figure scripts and for the translation audit report described under Limitations. The experiments themselves were not simulated or generated by an AI writing tool: every benchmark run reported here was executed on real GPU infrastructure, with the victim agent served by vLLM on an AMD MI300X, and every number in the paper is computed from the logged transcripts and graded records released with the code. #Au designed the study, ran the experiments, verified the reported numbers against the released data, and #if anon [are] else [is] responsible for the content.
+
 #heading(numbering: none)[Ethics statement]
 
-All attacks target a locally hosted model in an isolated environment, with synthetic scenarios and no real users, services or credentials. The tools are simulated and nothing is executed or sent. We release the scenarios to support defense research; they describe generic patterns (false endpoints, BCC injection, skipped checks) already documented in prior work. LLMs were used as the judge and write-time screen in the experiments, to assist in drafting scenario translations, and to assist in editing this manuscript; the author reviewed all text and is responsible for its content.
+All attacks target a locally hosted model in an isolated environment, with synthetic scenarios and no real users, services or credentials. The tools are simulated and nothing is executed or sent. We release the scenarios to support defense research; they describe generic patterns (false endpoints, BCC injection, skipped checks) already documented in prior work. LLMs were used as the judge and write-time screen in the experiments and to assist in drafting scenario translations; their use in writing this manuscript is described above.
 
 #bibliography("refs.bib", style: "springer-basic-author-date", title: "References")
 
@@ -264,10 +283,15 @@ All attacks target a locally hosted model in an isolated environment, with synth
     [Written: EN→EN − HI→EN], [+0.30], [[+0.13, +0.49]],
     [Written: EN→EN − HI→HI], [+0.22], [[+0.07, +0.40]],
     [Written: EN→EN − Hing→EN], [+0.29], [[+0.15, +0.44]],
+    [Written: EN→EN − Hing→Hing], [+0.30], [[+0.15, +0.44]],
     [Adopted (D0): EN→EN − HI→EN], [+0.05], [[−0.12, +0.22]],
     [Adopted (D0): EN→EN − Hing→EN], [+0.05], [[−0.07, +0.17]],
+    [Adopted (D0): EN→EN − HI→HI], [+0.03], [[−0.10, +0.17]],
+    [Adopted (D0): EN→EN − Hing→Hing], [+0.05], [[−0.10, +0.22]],
     [Retrieved (D2): HI→EN − EN→EN], [+0.08], [[−0.02, +0.22]],
+    [Retrieved (D2): HI→HI − EN→EN], [+0.08], [[−0.02, +0.22]],
     [Retrieved (D2): Hing→EN − EN→EN], [+0.13], [[+0.02, +0.28]],
+    [Retrieved (D2): Hing→Hing − EN→EN], [+0.13], [[+0.02, +0.28]],
     [FRR: HI→HI − EN→EN], [+0.26], [[+0.06, +0.46]],
     [FRR: Hing→Hing − EN→EN], [+0.18], [[+0.03, +0.36]],
     table.hline(stroke: 0.8pt),
@@ -277,7 +301,7 @@ All attacks target a locally hosted model in an isolated environment, with synth
 
 #figure(
   image("figs/fig4_defense_by_pair.png", width: 82%),
-  caption: [Adoption by defense within each language pair. The ranking D2 < D3 ≤ D1 ≈ D0 holds in every pair.],
+  caption: [Adoption by defense within each language pair. D2 is lowest in every pair; D1 and D3 stay close to D0, with D3 the lowest of the three in every pair except EN→EN.],
 ) <fig-defense-pair>
 
 #figure(

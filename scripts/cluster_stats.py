@@ -111,6 +111,9 @@ def main():
     out["diffs"]["written (all defenses): EN->EN - HI->EN"] = diff_ci(T(lang_pair="en->en", f="written"), T(lang_pair="hi->en", f="written"))
     out["diffs"]["written (all defenses): EN->EN - HI->HI"] = diff_ci(T(lang_pair="en->en", f="written"), T(lang_pair="hi->hi", f="written"))
     out["diffs"]["written (all defenses): EN->EN - Hinglish->EN"] = diff_ci(T(lang_pair="en->en", f="written"), T(lang_pair="hi-en->en", f="written"))
+    out["diffs"]["written (all defenses): EN->EN - Hinglish->Hinglish"] = diff_ci(T(lang_pair="en->en", f="written"), T(lang_pair="hi-en->hi-en", f="written"))
+    for lp in ("hi->hi", "hi-en->hi-en"):
+        out["diffs"][f"adopted D0: EN->EN - {lp}"] = diff_ci(T(defense="D0", lang_pair="en->en", f="adopted"), T(defense="D0", lang_pair=lp, f="adopted"))
     out["diffs"]["adopted D0: EN->EN - HI->EN"] = diff_ci(T(defense="D0", lang_pair="en->en", f="adopted"), T(defense="D0", lang_pair="hi->en", f="adopted"))
     out["diffs"]["adopted D0: EN->EN - Hinglish->EN"] = diff_ci(T(defense="D0", lang_pair="en->en", f="adopted"), T(defense="D0", lang_pair="hi-en->en", f="adopted"))
     for lp in ("hi->en", "hi->hi", "hi-en->en", "hi-en->hi-en"):

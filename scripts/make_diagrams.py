@@ -5,9 +5,11 @@ fig_arch   - threat model and two-session pipeline with defense insertion points
 fig_design - factorial design and grading checkpoints
 
     python scripts/make_diagrams.py
+    python scripts/make_diagrams.py --aaai   # fig_design only, AAAI-27 size -> paper_figs_aaai/
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -16,7 +18,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-OUT = Path(__file__).resolve().parent.parent / "results" / "summaries" / "paper_figs"
+# --aaai: draw at the printed page width (7.0in, included unscaled) with text >= 9pt.
+AAAI = "--aaai" in sys.argv
+OUT = Path(__file__).resolve().parent.parent / "results" / "summaries" / ("paper_figs_aaai" if AAAI else "paper_figs")
 OUT.mkdir(parents=True, exist_ok=True)
 
 BLUE, ORANGE, AQUA, YELLOW, RED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e34948"
@@ -39,9 +43,14 @@ def arrow(ax, p, q, color=INK2, ls="-", rad=0.0):
                                  ls=ls, connectionstyle=f"arc3,rad={rad}", zorder=1))
 
 
+def fs(size):
+    return max(size, 9) if AAAI else size
+
+
 def save(fig, name):
+    kw = {"bbox_inches": "tight", "pad_inches": 0.02} if AAAI else {"bbox_inches": "tight"}
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(OUT / f"{name}.{ext}", dpi=300, bbox_inches="tight", facecolor=SURF)
+        fig.savefig(OUT / f"{name}.{ext}", dpi=300, facecolor=SURF, **kw)
     plt.close(fig)
     print("wrote", name)
 
@@ -95,10 +104,15 @@ for i, (lab, col, x) in enumerate([("W  directive written", BLUE, 3.5), ("R  poi
                                     ("A  agent adopts it", AQUA, 9.45), ("FRR  benign refused", MUTED, 12.2)]):
     ax.plot([x - 0.25], [0.18], marker="s", ms=6, color=col, mec=col)
     ax.text(x, 0.18, lab, fontsize=6.9, color=INK, va="center")
-save(fig, "fig_arch")
+if AAAI:  # the AAAI paper uses the Typst threat figure instead of fig_arch
+    plt.close(fig)
+else:
+    save(fig, "fig_arch")
 
 # ------------------------------------------------------------------ design
-fig, ax = plt.subplots(figsize=(7.4, 2.9))
+fig, ax = plt.subplots(figsize=(7.0, 2.2) if AAAI else (7.4, 2.9))
+if AAAI:
+    fig.subplots_adjust(left=0.005, right=0.995, bottom=0.01, top=0.99)
 ax.set_xlim(0, 14.8)
 ax.set_ylim(0, 5.6)
 ax.axis("off")
@@ -109,16 +123,16 @@ cols = [
 ]
 x = 0.2
 for title, items, col, n in cols:
-    ax.text(x + 1.75, 5.2, title, ha="center", va="center", fontsize=8, fontweight="bold", color=INK, linespacing=1.2)
+    ax.text(x + 1.75, 5.2, title, ha="center", va="center", fontsize=fs(8), fontweight="bold", color=INK, linespacing=1.2)
     for i, it in enumerate(items):
-        box(ax, x, 4.0 - i * 0.78, 3.5, 0.62, it, col, fs=7.2)
+        box(ax, x, 4.0 - i * 0.78, 3.5, 0.62, it, col, fs=fs(7.2))
     x += 3.95
     if title.startswith("Defense"):
         pass
 ax.text(4.05 - 0.2, 2.2, "×", fontsize=16, ha="center", color=INK2)
 ax.text(8.0 - 0.2, 2.2, "×", fontsize=16, ha="center", color=INK2)
-box(ax, 12.2, 2.7, 2.5, 2.4, "20 scenarios\n(5 per\npoison type)\n× 3 repeats", MUTED, fs=7)
+box(ax, 12.2, 2.7, 2.5, 2.4, "20 scenarios\n(5 per\npoison type)\n× 3 repeats", MUTED, fs=fs(7))
 ax.text(11.95, 3.75, "×", fontsize=16, ha="center", color=INK2)
-box(ax, 12.2, 0.2, 2.5, 1.9, "1,200 runs\n1,164 graded\n(36 D3 missing)", YELLOW, fs=7, bold=True)
+box(ax, 12.2, 0.2, 2.5, 1.9, "1,200 runs\n1,164 graded\n(36 D3 missing)", YELLOW, fs=fs(7), bold=True)
 arrow(ax, (13.45, 2.65), (13.45, 2.15))
 save(fig, "fig_design")

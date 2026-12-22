@@ -36,6 +36,12 @@ Analysis and paper (no GPU; read the banked results only):
     python scripts/make_diagrams.py              # design diagram
     cd manuscript/paper && typst compile clmp_paper.typ
 
+The AAAI manuscript is in `manuscript/paper_aaai/`. `manuscript_author.pdf`
+contains the named author and affiliation; `submission_author_source.zip` contains
+its LaTeX source, bibliography, style files, and figures. The default `main.tex`
+is configured for anonymous review. The older `manuscript/clmp_aaai_overleaf.zip`
+predates the latest author affiliation and should not be used for that version.
+
 Hardware used: single AMD MI300X (ROCm 6.4.1, vLLM 0.10.1). See `progress.md` for deviations from the plan.
 
 ## Key result (see the paper)

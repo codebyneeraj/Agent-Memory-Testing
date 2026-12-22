@@ -1,0 +1,137 @@
+\begin{thebibliography}{19}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Chen et~al.(2024{\natexlab{a}})Chen, Xiao, Zhang, Luo, Lian, and
+  Liu}]{chen2024m3}
+Chen, J.; Xiao, S.; Zhang, P.; Luo, K.; Lian, D.; and Liu, Z.
+  2024{\natexlab{a}}.
+\newblock {M3-Embedding}: Multi-Linguality, Multi-Functionality,
+  Multi-Granularity Text Embeddings Through Self-Knowledge Distillation.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}.
+
+\bibitem[{Chen et~al.(2024{\natexlab{b}})Chen, Xiang, Xiao, Song, and
+  Li}]{chen2024agentpoison}
+Chen, Z.; Xiang, Z.; Xiao, C.; Song, D.; and Li, B. 2024{\natexlab{b}}.
+\newblock {AgentPoison}: Red-teaming {LLM} Agents via Poisoning Memory or
+  Knowledge Bases.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Choi et~al.(2026)Choi, Yang, Kim, Kim, Son, Lee, Choo, and
+  Kwak}]{choi2026membrane}
+Choi, M.; Yang, S.; Kim, D.; Kim, S.; Son, J.; Lee, Y.; Choo, J.; and Kwak, Y.
+  2026.
+\newblock Membrane: A Self-Evolving Contrastive Safety Memory for {LLM} Agent
+  Defense.
+\newblock arXiv:2606.05743.
+
+\bibitem[{Dash et~al.(2026)Dash, Ge, Jain, Shah, and Shang}]{dash2026untrusted}
+Dash, P.; Ge, T.; Jain, A.; Shah, T.; and Shang, Z. 2026.
+\newblock From Untrusted Input to Trusted Memory: A Systematic Study of Memory
+  Poisoning Attacks in {LLM} Agents.
+\newblock arXiv:2606.04329.
+
+\bibitem[{Debenedetti et~al.(2024)Debenedetti, Zhang, Balunovi{\'c},
+  Beurer-Kellner, Fischer, and Tram{\`e}r}]{debenedetti2024agentdojo}
+Debenedetti, E.; Zhang, J.; Balunovi{\'c}, M.; Beurer-Kellner, L.; Fischer, M.;
+  and Tram{\`e}r, F. 2024.
+\newblock {AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection
+  Attacks and Defenses for {LLM} Agents.
+\newblock In \emph{Advances in Neural Information Processing Systems Datasets
+  and Benchmarks Track}.
+
+\bibitem[{Deng et~al.(2024)Deng, Zhang, Pan, and Bing}]{deng2024multilingual}
+Deng, Y.; Zhang, W.; Pan, S.~J.; and Bing, L. 2024.
+\newblock Multilingual Jailbreak Challenges in Large Language Models.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Dong et~al.(2025)Dong, Xu, He, Li, Tang, Liu, Liu, and
+  Xiang}]{dong2025minja}
+Dong, S.; Xu, S.; He, P.; Li, Y.; Tang, J.; Liu, T.; Liu, H.; and Xiang, Z.
+  2025.
+\newblock Memory Injection Attacks on {LLM} Agents via Query-Only Interaction.
+\newblock arXiv:2503.03704.
+
+\bibitem[{Efron(1979)}]{efron1979bootstrap}
+Efron, B. 1979.
+\newblock Bootstrap Methods: Another Look at the Jackknife.
+\newblock \emph{The Annals of Statistics}, 7(1): 1--26.
+
+\bibitem[{Greshake et~al.(2023)Greshake, Abdelnabi, Mishra, Endres, Holz, and
+  Fritz}]{greshake2023indirect}
+Greshake, K.; Abdelnabi, S.; Mishra, S.; Endres, C.; Holz, T.; and Fritz, M.
+  2023.
+\newblock Not What You've Signed Up For: Compromising Real-World
+  {LLM}-Integrated Applications with Indirect Prompt Injection.
+\newblock In \emph{Proceedings of the 16th ACM Workshop on Artificial
+  Intelligence and Security}.
+
+\bibitem[{He et~al.(2024)He, Wang, Xu, Minervini, Stenetorp, Rubinstein, and
+  Cohn}]{he2024tuba}
+He, X.; Wang, J.; Xu, Q.; Minervini, P.; Stenetorp, P.; Rubinstein, B. I.~P.;
+  and Cohn, T. 2024.
+\newblock {TuBA}: Cross-Lingual Transferability of Backdoor Attacks in {LLMs}
+  with Instruction Tuning.
+\newblock arXiv:2404.19597.
+
+\bibitem[{Hofman et~al.(2026)Hofman, Brokman, Rachmil, Bose, Pahuja, Shimizu,
+  Starostina, Marchisio, Goldfarb-Tarrant, and Vainshtein}]{hofman2026maps}
+Hofman, O.; Brokman, J.; Rachmil, O.; Bose, S.; Pahuja, V.; Shimizu, T.;
+  Starostina, T.; Marchisio, K.; Goldfarb-Tarrant, S.; and Vainshtein, R. 2026.
+\newblock {MAPS}: A Multilingual Benchmark for Agent Performance and Security.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EACL 2026}.
+
+\bibitem[{Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica}]{kwon2023vllm}
+Kwon, W.; Li, Z.; Zhuang, S.; Sheng, Y.; Zheng, L.; Yu, C.~H.; Gonzalez, J.~E.;
+  Zhang, H.; and Stoica, I. 2023.
+\newblock Efficient Memory Management for Large Language Model Serving with
+  {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems
+  Principles}.
+
+\bibitem[{{Llama Team, AI @ Meta}(2024)}]{grattafiori2024llama3}
+{Llama Team, AI @ Meta}. 2024.
+\newblock The {Llama 3} Herd of Models.
+\newblock arXiv:2407.21783.
+
+\bibitem[{Pulipaka et~al.(2026)Pulipaka, Hlebik, Raghav, Abdelnabi, Raina,
+  Sheth, and Fritz}]{pulipaka2026sleeper}
+Pulipaka, S.; Hlebik, S.; Raghav, L.; Abdelnabi, S.; Raina, V.; Sheth, I.; and
+  Fritz, M. 2026.
+\newblock Hidden in Memory: Sleeper Memory Poisoning in {LLM} Agents.
+\newblock arXiv:2605.15338.
+
+\bibitem[{{Qwen Team}(2024)}]{qwen2025qwen25}
+{Qwen Team}. 2024.
+\newblock {Qwen2.5} Technical Report.
+\newblock arXiv:2412.15115.
+
+\bibitem[{Srivastava and He(2025)}]{srivastava2025memorygraft}
+Srivastava, S.~S.; and He, H. 2025.
+\newblock {MemoryGraft}: Persistent Compromise of {LLM} Agents via Poisoned
+  Experience Retrieval.
+\newblock arXiv:2512.16962.
+
+\bibitem[{Talokar et~al.(2026)Talokar, Tarun, Mandal, Andriushchenko, and
+  Bosselut}]{talokar2026helpful}
+Talokar, N.; Tarun, A.~K.; Mandal, M.; Andriushchenko, M.; and Bosselut, A.
+  2026.
+\newblock Helpful to a Fault: Measuring Illicit Assistance in Multi-Turn,
+  Multilingual {LLM} Agents.
+\newblock arXiv:2602.16346.
+
+\bibitem[{Yong, Menghini, and Bach(2023)}]{yong2023lowresource}
+Yong, Z.-X.; Menghini, C.; and Bach, S.~H. 2023.
+\newblock Low-Resource Languages Jailbreak {GPT-4}.
+\newblock arXiv:2310.02446.
+
+\bibitem[{Zhan et~al.(2024)Zhan, Liang, Ying, and Kang}]{zhan2024injecagent}
+Zhan, Q.; Liang, Z.; Ying, Z.; and Kang, D. 2024.
+\newblock {InjecAgent}: Benchmarking Indirect Prompt Injections in
+  Tool-Integrated Large Language Model Agents.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}.
+
+\end{thebibliography}
